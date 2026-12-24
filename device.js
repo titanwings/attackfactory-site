@@ -1,5 +1,7 @@
 import * as T from './vendor/three.module.min.js'
 
+import {instrumentRenderer} from './instruments.js?v=3'
+
 const pi = Math.PI
 function billet(w,h,d,corner,bevel){
  const verts=[],normal=[],idx=[]
@@ -62,8 +64,9 @@ export async function sceneFor(canvas,diagram) {
     return add(g,solids.get(key),c,x,y,z)
   }
   const circle = new T.CylinderGeometry(1,1,1,32)
+  const wheel = new T.CylinderGeometry(1,1,1,144)
   function pin(g,r,h,c,x,y,z) {
-    const m=add(g,circle,c,x,y,z)
+    const m=add(g,r>.8?wheel:circle,c,x,y,z)
     m.scale.set(r,h,r)
     return m
   }
@@ -220,5 +223,6 @@ export async function sceneFor(canvas,diagram) {
     map.visible=progress>.385&&!!sheet.name
     renderer.render(scene,camera)
   }
+  draw.instrument=instrumentRenderer({renderer,scene,rig,group,slab,print,pin,shadow,screw,metal,brass,led,ramp})
   return draw
 }

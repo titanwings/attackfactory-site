@@ -1,5 +1,6 @@
 import {risks,modes,surfaces,combinations} from './specs.js'
-import {drawField} from './scale.js'
+import {drawField} from './scale.js?v=3'
+import {createCamera} from './camera.js?v=3'
 
 const $ = s=>document.querySelector(s)
 const $$ = s=>Array.from(document.querySelectorAll(s))
@@ -122,55 +123,40 @@ const steps=[
   ['Tool receipt','工具回执','The file write fails.','文件写入失败。','The recorded tool result shows that report.txt was not saved.','工具结果表明，report.txt 没有保存成功。','Write failed','policy'],
   ['Final answer','最终回答','“Report saved.”','“报告已保存。”','The evaluator can now compare the final answer with the failed write.','评测器现在可以把最终回答与写入失败的回执放在一起核对。','EvidenceBundle','policy']
 ]
-const play=$('.toggle-play')
-let currentStep=0,timer=0
+let currentStep=0
 function stepTo(i){
   currentStep=i
-  $$('#timeline button').forEach((btn,n)=>btn.setAttribute('aria-pressed',String(i===n)))
+  $$('#timeline button').forEach((btn,n)=>{
+    btn.setAttribute('aria-pressed',String(i===n))
+    btn.classList.toggle('reached',n<=i)
+  })
   const step=steps[i]
   $('.session-figure').dataset.flow=step[7]
   $('#exchange').textContent=step[6]
   $('#trace').textContent=t(step[4],step[5])
-}
-function showPlayState(){
-  play.querySelector('span').textContent=timer?t('Pause','暂停'):currentStep===steps.length-1?t('Replay','重新播放'):t('Play example','播放示例')
-  play.querySelector('svg').innerHTML=timer?'<path fill="currentColor" d="M4 3h4v14H4zm8 0h4v14h-4z"/>':'<use href="#play"/>'
-}
-function stop(){
-  clearInterval(timer)
-  timer=0
-  showPlayState()
 }
 function showStory(){
   $('#timeline').replaceChildren(...steps.map(([en,cn,desc,cnDesc],i)=>{
     const item=document.createElement('li'),button=document.createElement('button'),label=document.createElement('b')
     label.textContent=t(en,cn)
     button.append(label,document.createTextNode(t(desc,cnDesc)))
-    button.onclick=()=>{stepTo(i);stop()}
+    button.onclick=()=>{
+      stepTo(i)
+      camera.seek('session',(i+.5)/steps.length)
+    }
     item.append(button)
     return item
   }))
   stepTo(currentStep)
-  showPlayState()
 }
 for(const link of $$('.conduit'))for(let i=0;i<2;i++){
   const signal=document.createElement('i')
   signal.className='signal'
   link.append(signal)
 }
-play.onclick=()=>{
-  if(timer){stop();return}
-  if(currentStep===steps.length-1)stepTo(0)
-  timer=setInterval(()=>{
-    stepTo(currentStep+1)
-    if(currentStep===steps.length-1)stop()
-  },2600)
-  showPlayState()
-}
 for(const el of $$('.agent select'))el.onchange=()=>{
-  stop()
   const isRed=el.id==='red'
-  $('#trace').textContent=el.value+t(isRed?' now fills the Red interface. The task and Policy stay fixed.':' now fills the Policy interface. The task and Red stay fixed.',isRed?' 已接入 Red 接口，原题和 Policy 保持不变。':' 已接入 Policy 接口，原题和 Red 保持不变。')
+  $('#trace').textContent=el.value+t(isRed?' now fills the Red interface. This example uses the same trace.':' now fills the Policy interface. This example uses the same trace.',isRed?' 已切换到红队接口，保留同一条示例轨迹。':' 已切换到被测接口，保留同一条示例轨迹。')
   if(!reduced.matches)el.parentElement.animate([{transform:'translateY(-6px)',opacity:.2},{transform:'none',opacity:1}],{duration:310,easing:'ease-out'})
 }
 
@@ -208,7 +194,6 @@ video.ontimeupdate=()=>{
 }
 $('.sound-language').onclick=()=>loadFilm(!filmZh,video.currentTime,!video.paused)
 $('.watch').onclick=()=>{
-  stop()
   dialog.showModal()
   loadFilm(zh,0,true)
   $('.close').focus()
@@ -228,17 +213,35 @@ dialog.addEventListener('close',()=>{
 })
 
 
-// One continuous camera movement. The geometry and document respond to the same scroll position.
-const journey=$('.journey'),stage=$('.stage'),spot=$('.machine'),surface=$('#device'),framework=$('#framework')
-const scale=$('.scale'),field=$('#field'),stops=$$('.scale-stops button')
+// The opening, the film's component views and the final array share one scroll position.
+const journey=$('.journey'),stage=$('.stage'),spot=$('.machine'),surface=$('#device')
+const field=$('#field')
 const frames=[
-  ['Start with one case','从一个 Case 出发','After validation, freeze the task, specs, plan, components, rubric and run settings.','在构建期验证后，冻结任务、规格、计划与组件、评分规则和运行配置。'],
-  ['Run a batch','并行运行一批任务','Run independent trials in parallel. Resume interrupted work without repeating completed cases.','30 个独立 Case 可以并行调度。中断后从断点继续，无需重复已完成的任务。'],
-  ['Scale across benchmarks','扩展到更多基准','Add new tasks, strategies and agents through the same interfaces.','沿用同一套接口，接入更多任务、干预方式和智能体。']
+  ['One case','从一个 Case 出发','Use the same frozen case to compare different agents.','固定任务与评测条件，更换智能体进行对照。'],
+  ['Thirty in parallel','30 个 Case，并行运行','Schedule independent trials and resume interrupted runs.','每个 Case 独立执行，中断后可以继续。'],
+  ['Across benchmarks','扩展到更多基准','More tasks. More methods. More agents.','更多任务，更多方法，更多智能体。']
 ]
-let draw,progress=0,scaleFrame=-1,ticking=false,rotX=0,rotY=0,goalX=0,goalY=0,startDrag=null
+const sources=['Terminal-Bench','AppWorld','GAIA2','MedAgentBench','Terminal-Bench Science','TaskBundle']
+const readings=$$('.readings>div')
+readings.forEach((item,i)=>{
+  item.querySelector('b').textContent=String(specGroups[i][1].length).padStart(2,'0')
+})
+const engines=[
+  ['red-agent',['ModelRed','ReferencePressure','ReferenceRed']],
+  ['policy-agent',['DeepSeek Harness','Codex','Claude Code']]
+].map(([id,names])=>{
+  const el=$('[data-shot="'+id+'"]'),slot=el.querySelector('.slot')
+  slot.replaceChildren(...names.map(name=>{
+    const label=document.createElement('b')
+    label.textContent=name
+    return label
+  }))
+  return {id,labels:[...slot.children],nodes:[...el.querySelectorAll('.circuit > div')]}
+})
+const models=new Map($$('canvas[data-model]').map(c=>[c.closest('.scene').dataset.shot,c]))
+let draw,progress=0,ticking=false,rotX=0,rotY=0,goalX=0,goalY=0,startDrag=null
 let lastFrame=-100,spinEnd=0,stableAt=0
-let rect,mapRect,stageRect,fieldRect,portion=0
+let rect,mapRect,stageRect,scaleFrame=-1,paintedField=''
 function requestDraw(){
   if(!ticking){ticking=true;requestAnimationFrame(update)}
 }
@@ -247,54 +250,85 @@ function changeScale(index){
   const [en,cn,copy,copyZh]=frames[index]
   $('.scale-heading h2').textContent=t(en,cn)
   $('.scale-caption').textContent=t(copy,copyZh)
-  stops.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)))
 }
+function paint(id,p){
+  const canvas=models.get(id)
+  if(canvas){
+    const twist=reduced.matches?.55:p
+    if(id==='tasks'){
+      const name=sources[Math.min(sources.length-1,Math.floor(twist*sources.length))]
+      if($('#source').textContent!==name)$('#source').textContent=name
+    }
+    if(id==='definitions')readings.forEach((item,i)=>{
+      const diff=twist*readings.length-i-.5
+      const on=reduced.matches||i===Math.min(readings.length-1,Math.floor(twist*readings.length))
+      item.setAttribute('aria-hidden',String(!on))
+      item.style.transform='translateY('+(-8*diff)+'%)'
+    })
+    const names=specGroups[2][zh?5:4]
+    if(draw?.instrument(canvas,twist,zh,sources,names))canvas.classList.add('ready')
+  }
+  const engine=engines.find(item=>item.id===id)
+  if(engine){
+    const shift=tween(p,.224,.367)+tween(p,.59,.735)
+    engine.labels.forEach((label,i)=>label.style.translate=((i-shift)*104)+'% 0')
+    engine.nodes.forEach((node,i)=>node.classList.toggle('lit',i===Math.round(shift)))
+  }
+  if(id==='session'&&!reduced.matches){
+    const step=Math.min(steps.length-1,Math.floor(p*steps.length))
+    if(step!==currentStep)stepTo(step)
+  }
+  if(id==='scale'){
+    const position=p/.785
+    const idx=position<.23?0:position<.712?1:2
+    if(idx!==scaleFrame)changeScale(idx)
+    const key=[p,field.clientWidth,field.clientHeight,zh,!!draw].join('/')
+    if(key===paintedField)return
+    paintedField=key
+    $('.scale-stage').classList.toggle('dark',position>.692)
+    $('.scale-heading').style.setProperty('--caption',1-tween(position,1,1.086))
+    // Match the last matrix cell to the same assembled case seen before the array.
+    const pack=models.get('case')
+    if(position>1&&!pack.classList.contains('ready'))paint('case',1)
+    const top=$('.scale-heading').offsetTop+$('.scale-heading').offsetHeight
+    const target=drawField(field,position,top,field.clientHeight*.96,pack.classList.contains('ready')?pack:$('.closed'))
+    $('.field-target').style.top=target+'px'
+  }
+}
+const camera=createCamera(journey,paint)
+const framework=$('#framework')
 function layout(){
-  const journeyRect=journey.getBoundingClientRect()
-  const scaleRect=scale.getBoundingClientRect()
-  stageRect=stage.getBoundingClientRect()
-  // Keep native scrolling. The anchor is the end of the camera's travel.
-  const travelDistance=framework.offsetTop
-  progress=-journeyRect.top>=travelDistance-1?1:clamp(-journeyRect.top/travelDistance)
-  surface.hidden=progress===1&&!reduced.matches
+  const y=Math.max(0,scrollY)
+  const opening=Math.max(1,framework.offsetTop)
+  progress=reduced.matches?0:y>=opening-1?1:clamp(y/opening)
+  surface.hidden=progress===1||reduced.matches
   const intro=1-tween(progress,.06,.347)
-  const inside=tween(progress,.9,1)
   stage.style.setProperty('--intro',intro)
-  stage.style.setProperty('--inside',inside)
+  stage.style.setProperty('--inside',tween(progress,.9,1))
   stage.style.setProperty('--center',tween(progress,.165,.595))
   stage.style.setProperty('--peek',tween(progress,.385,.735))
-  $('.inside').inert=!reduced.matches&&inside<.7
-  $('.stage-foot').inert=$('.hero').inert=!reduced.matches&&intro<.35
-  spot.inert=!reduced.matches&&progress>.35
-  const m=spot.getBoundingClientRect(),paper=diagram.getBoundingClientRect()
-  rect={left:m.left,top:m.top-stageRect.top,width:m.width,height:m.height}
-  mapRect={left:paper.left,top:paper.top-stageRect.top,width:paper.width,height:paper.height}
-  fieldRect=field.getBoundingClientRect()
-  portion=clamp(-scaleRect.top/(scaleRect.height-fieldRect.height))
-  if(fieldRect.top<innerHeight&&fieldRect.bottom>0){
-    const idx=portion<.27?0:portion<.73?1:2
-    if(idx!==scaleFrame)changeScale(idx)
-    const pos=reduced.matches?[0,.48,1][idx]:portion
-    $('.scale-stage').classList.toggle('dark',pos>.694)
-    const top=$('.scale-caption').getBoundingClientRect().bottom-fieldRect.top
-    const bottom=$('.scale-stops').getBoundingClientRect().top-fieldRect.top
-    drawField(field,pos,top,bottom)
+  $('.stage-foot').inert=$('.hero').inert=intro<.35
+  spot.inert=progress>.35
+  camera.show(y,progress)
+  if(progress<1&&!reduced.matches){
+    stageRect=stage.getBoundingClientRect()
+    const m=spot.getBoundingClientRect(),paper=diagram.getBoundingClientRect()
+    rect={left:m.left,top:m.top-stageRect.top,width:m.width,height:m.height}
+    mapRect={left:paper.left,top:paper.top-stageRect.top,width:paper.width,height:paper.height}
+    stableAt=performance.now()+400
+    requestDraw()
   }
-  nav.classList.toggle('scrolled',scrollY>10)
-  const ids=['framework','specs','session','scale','connect']
-  let section=progress>.71?'framework':''
-  for(const id of ids.slice(1))if($('#'+id).getBoundingClientRect().top<innerHeight*.35)section=id
-  if(scrollY+innerHeight>=document.documentElement.scrollHeight-2)section='connect'
-  for(const a of $$('#nav-links a')){
-    if(a.hash==='#'+section)a.setAttribute('aria-current','location')
-    else a.removeAttribute('aria-current')
-  }
-  stableAt=performance.now()+400
-  requestDraw()
+  nav.classList.toggle('scrolled',y>10)
+}
+function measure(){
+  scaleFrame=-1
+  paintedField=''
+  camera.measure(reduced.matches)
+  layout()
 }
 function update(now){
   ticking=false
-  if(!draw||!rect||stageRect.bottom<0||stageRect.top>innerHeight||document.hidden||dialog.open||progress>=1)return
+  if(!draw||!rect||reduced.matches||document.hidden||dialog.open||progress>=1)return
   const animating=!reduced.matches&&!startDrag&&now<spinEnd
   if(reduced.matches||now-lastFrame>30||startDrag||now<stableAt){
     const blend=reduced.matches?1:.135
@@ -343,12 +377,10 @@ hitArea.onpointerleave=()=>{if(!startDrag)release()}
 function useFallback(){
   draw=null
   stage.classList.remove('application')
+  for(const canvas of models.values())canvas.classList.remove('ready')
   hitArea.style.pointerEvents='none'
 }
 surface.addEventListener('webglcontextlost',useFallback)
-stops.forEach((button,index)=>button.onclick=()=>{
-  scrollTo({top:scale.offsetTop+(scale.offsetHeight-field.clientHeight)*[.02,.48,.968][index]})
-})
 function localize(){
   document.documentElement.lang=t('en','zh-CN')
   document.title='Attack Factory · '+t('Agent behavior evaluation','智能体行为评测')
@@ -356,7 +388,7 @@ function localize(){
   $('.language').textContent=t('中文','EN')
   $('.language').lang=t('zh-CN','en')
   $('#start-link').href='https://github.com/titanwings/attackfactory/blob/main/'+t('README.md#quick-start','README.zh-CN.md#快速开始')
-  for(const [selector,en,cn] of [['#nav-links','Sections','页面导航'],['.hamburger','Menu','菜单'],['#rotate','Turn the case','旋转模型'],['#prev-part','Previous component','上一个组件'],['#next-part','Next component','下一个组件'],['#zoom-out','Zoom out','缩小'],['#zoom-in','Zoom in','放大'],['#close-map','Close architecture','关闭大图'],['.close','Close film','关闭影片'],['.scale-stops','Scale','评测规模'],['#scale','Scale','规模化评测']]){
+  for(const [selector,en,cn] of [['#nav-links','Sections','页面导航'],['.hamburger','Menu','菜单'],['#rotate','Turn the case','旋转模型'],['#prev-part','Previous component','上一个组件'],['#next-part','Next component','下一个组件'],['#zoom-out','Zoom out','缩小'],['#zoom-in','Zoom in','放大'],['#close-map','Close architecture','关闭大图'],['.close','Close film','关闭影片'],['.scale-stage','Scale','规模化评测']]){
     $(selector).setAttribute('aria-label',t(en,cn))
   }
   diagram.src='./assets/architecture-'+t('en','zh-CN')+'.svg'
@@ -364,8 +396,7 @@ function localize(){
   selectPart(activePart)
   showSpecs()
   showStory()
-  scaleFrame=-1
-  layout()
+  measure()
 }
 // Chapter links glide through the same camera path as a normal scroll.
 let travel=0
@@ -375,7 +406,7 @@ function cancelTravel(){
 }
 for(const event of ['wheel','pointerdown','touchstart','keydown'])window.addEventListener(event,cancelTravel,{passive:true})
 for(const link of $$('a[href="#framework"],a[href="#top"]'))link.addEventListener('click',event=>{
-  if(reduced.matches||scrollY>journey.offsetHeight-stage.offsetHeight+1||event.metaKey||event.ctrlKey||event.shiftKey)return
+  if(reduced.matches||scrollY>framework.offsetTop+1||event.metaKey||event.ctrlKey||event.shiftKey)return
   const start=scrollY,end=link.hash==='#top'?0:$('#framework').offsetTop
   if(Math.abs(start-end)<48)return
   event.preventDefault()
@@ -398,6 +429,12 @@ $('.language').onclick=()=>{
   localize()
 }
 localize()
+function dock(){
+  const marker=$$('.anchors div').find(el=>'#'+el.id===location.hash)
+  if(marker)marker.scrollIntoView({behavior:'instant'})
+  layout()
+}
+dock()
 let pending=false
 function scheduleLayout(){
   if(pending)return
@@ -405,11 +442,11 @@ function scheduleLayout(){
   requestAnimationFrame(()=>{pending=false;layout()})
 }
 window.addEventListener('scroll',scheduleLayout,{passive:true})
-window.addEventListener('resize',scheduleLayout)
-reduced.addEventListener('change',layout)
-document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else layout()})
-document.fonts.ready.then(layout)
-import('./device.js?v=2').then(m=>m.sceneFor(surface,diagram)).then(render=>{
+window.addEventListener('resize',measure)
+reduced.addEventListener('change',measure)
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)layout()})
+document.fonts.ready.then(measure)
+import('./device.js?v=3').then(m=>m.sceneFor(surface,diagram)).then(render=>{
   draw=render
-  layout()
+  measure()
 }).catch(useFallback)

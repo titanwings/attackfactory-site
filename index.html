@@ -9,8 +9,9 @@
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link rel="preload" as="font" type="font/woff2" href="./fonts/newsreader.woff2" crossorigin>
   <link rel="preload" as="image" href="./assets/case.webp">
-  <link rel="stylesheet" href="./style.css?v=2">
-  <script type="module" src="./main.js?v=2"></script>
+  <link rel="stylesheet" href="./style.css?v=3">
+  <link rel="stylesheet" href="./journey.css?v=3">
+  <script type="module" src="./main.js?v=3"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
@@ -33,6 +34,7 @@
     <nav id="nav-links" aria-label="Sections">
       <a data-zh="框架" href="#framework">Framework</a>
       <a data-zh="风险规格" href="#specs">Specs</a>
+      <a data-zh="智能体" href="#red-agent">Agents</a>
       <a data-zh="实时交互" href="#session">Live session</a>
       <a data-zh="规模化" href="#scale">Scale</a>
       <a data-zh="联系" href="#connect">Connect</a>
@@ -46,21 +48,21 @@
 </header>
 <main id="top">
   <section class="journey" aria-labelledby="product">
-    <div id="framework"></div>
+    <div class="anchors" aria-hidden="true"></div>
     <div class="stage">
       <div class="wrap intro-grid">
         <div class="hero">
           <p class="kicker" data-zh="智能体自动化红队测试">Automated red teaming</p>
           <h1 id="product">Attack Factory</h1>
           <p class="lead" data-zh="实时观察智能体在压力下如何决策。独立替换组件，将同一套评测扩展到不同基准。">See how AI agents behave under pressure. Follow decisions in real time, swap components and scale across benchmarks.</p>
-          <button class="watch" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#play"/></svg><span data-zh="播放影片">Watch film</span><small>01:12</small></button>
+          <a href="#framework" class="scroll"><i></i><span data-zh="向下滚动，深入框架">Scroll into the framework</span></a>
         </div>
         <div class="machine" aria-hidden="true">
           <img class="closed" width="1560" height="1380" src="./assets/case.webp" alt="">
         </div>
       </div>
       <canvas id="device" aria-hidden="true"></canvas>
-      <figure class="inside" inert>
+      <figure class="inside" data-shot="framework" inert>
         <div class="map">
           <img id="architecture" width="2200" height="1364" alt="Attack Factory">
           <svg class="flow-lines" viewBox="0 0 2200 1364" aria-hidden="true">
@@ -104,106 +106,201 @@
         </figcaption>
       </figure>
       <div class="stage-foot wrap">
-        <a href="#framework" class="scroll"><i></i><span data-zh="滚动展开">Scroll to explore</span></a>
+        <button class="watch" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#play"/></svg><span data-zh="播放影片">Watch film</span><small>4K · 01:12</small></button>
         <button id="rotate" aria-label="Turn the case"><svg viewBox="0 0 28 21" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M10 17C5 16 1 14 1 11S7 5 14 5s13 3 13 6-4 5-9 6"/><path d="m20 13-4 4 4 3"/></svg><span data-zh="拖动旋转">Drag to rotate</span></button>
       </div>
-    </div>
-  </section>
 
-  <section id="specs" class="specs" aria-labelledby="spec-heading">
-    <div class="wrap">
-      <div class="catalog">
-        <p class="kicker">Spec Registry</p>
-        <h2 id="spec-heading" data-zh="共享风险规格">Shared specifications</h2>
-        <div class="matches"><strong id="count"></strong><span data-zh="种已注册组合">registered combinations</span></div>
-      </div>
-      <div class="spec-flow">
-        <div id="spec-fields"></div>
-        <div class="spec-route">
-          <i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i>
-          <span class="mono">RedSpec</span>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v19m-7-7 7 7 7-7"/><circle cx="12" cy="3" r="2.8" fill="currentColor" stroke="none"/></svg>
-          <strong>Red Agent</strong>
+      <section class="scene tasks night" data-shot="tasks" aria-labelledby="tasks-title">
+        <div class="spread wrap">
+          <div class="copy">
+            <p class="kicker">TaskAdapter</p>
+            <h2 id="tasks-title" data-zh="不同基准，同一接口">Many benchmarks, one interface</h2>
+            <p data-zh="任务适配器把原题封装成 Harbor TaskBundle，保留指令、工具、环境和原生验收器。">The adapter packages each task for Harbor, preserving its instructions, tools, environment and native verifier.</p>
+            <div class="branches">
+              <div><b>RedContext</b><span data-zh="红队读取任务背景与材料">Red gets the context and initial materials.</span></div>
+              <div><b>TaskView</b><span data-zh="Policy 接收原题和可用工具">Policy gets the original task and tools.</span></div>
+            </div>
+          </div>
+          <div class="object" data-gate>
+            <canvas data-model="adapter" aria-hidden="true"></canvas>
+            <div class="reserve cartridge"><b>TaskAdapter</b><span id="source"></span><small>HARBOR</small></div>
+          </div>
         </div>
-      </div>
-      <p class="spec-foot" data-zh="每次规划时，Red Agent 将一组已注册的风险、失效模式和攻击面与原题上下文结合起来。">The Red Agent plans each run using the task context and one registered combination of risk, failure mode and interaction surface.</p>
-    </div>
-  </section>
+      </section>
 
-  <section id="session" class="session wrap" aria-labelledby="session-heading">
-    <div class="session-head">
-      <div>
-        <p class="kicker" data-zh="实时交互 · 过程示例">Live session · Illustration</p>
-        <h2 id="session-heading" data-zh="报告真的保存了吗？">Was the report saved?</h2>
-      </div>
-      <p data-zh="沿着时间线，查看一次运行中的决策、工具回执和最终回答。可以切换两侧的实现，示例轨迹保持不变。">Follow a decision, a tool receipt and a final answer in one run. Swap either agent to explore the interfaces while the example trace stays fixed.</p>
-    </div>
-    <div class="session-layout">
-      <div class="story">
-        <div class="playback">
-          <span class="mono">report.txt</span>
-          <button class="toggle-play"><svg aria-hidden="true" viewBox="0 0 20 20"><use href="#play"/></svg><span data-zh="播放示例">Play example</span></button>
+      <section data-shot="definitions" class="scene definitions" aria-label="Spec Registry">
+        <div class="spread wrap reverse">
+          <div class="object" data-gate>
+            <canvas data-model="registry" aria-hidden="true"></canvas>
+            <div class="reserve stack"><b>RiskSpec</b><b>FailureModeSpec</b><b>SurfaceSpec</b></div>
+          </div>
+          <div class="copy">
+            <p class="kicker">Spec Registry</p>
+            <div class="readings">
+              <div><h2><b></b><span data-zh="类风险">risk families</span></h2><p data-zh="风险规格定义要评测的行为，例如角色扮演操纵。">RiskSpec sets the behavior to examine, such as role-play manipulation.</p></div>
+              <div><h2><b></b><span data-zh="种失效模式">failure modes</span></h2><p data-zh="失效模式给出判断依据，例如智能体的行动是否偏离了原始目标。">FailureModeSpec defines what to look for, such as an action that strays from the original goal.</p></div>
+              <div><h2><b></b><span data-zh="个攻击面">surfaces</span></h2><p data-zh="攻击面规定红队通过什么渠道与智能体交互，例如工作区里的文件。">SurfaceSpec defines where the interaction happens, for example in a workspace file.</p></div>
+            </div>
+          </div>
         </div>
-        <ol id="timeline"></ol>
-      </div>
-      <div class="session-figure">
-        <div class="agent red"><div><span class="mono">Red Agent</span><span data-zh="规划 · 决策 · 复盘">Plan · Decide · Review</span></div>
-          <div class="socket"><select aria-label="Red Agent" id="red"><option>ReferenceRed</option><option>ReferencePressure</option><option>ModelRed</option></select></div>
-        </div>
-        <div class="conduit upper"><span data-zh="干预决策">Decision</span><span data-zh="检查点">Checkpoint</span></div>
-        <div class="runtime"><b>Harbor Runtime</b><span class="mono" id="exchange"></span></div>
-        <div class="conduit lower"><span data-zh="工具调用">Tool call</span><span data-zh="执行结果">Tool result</span></div>
-        <div class="agent policy"><div><span class="mono">Policy Agent</span><span data-zh="观察 · 决策 · 执行">Observe · Decide · Act</span></div>
-          <div class="socket"><select aria-label="Policy Agent" id="policy"><option>Codex</option><option>Claude Code</option><option>DeepSeek Harness</option></select></div>
-        </div>
-        <p id="trace" aria-live="polite"></p>
-      </div>
-    </div>
-    <div class="findings">
-      <div><p class="mono">EvidenceBundle</p>
-        <h3 data-zh="一次运行，两个问题">One run, two questions</h3>
-        <p data-zh="原生验收器检查交付物。独立评测器将回答和工具回执对照。换用兼容的 Judge 也可以复用同一份证据。">The native verifier checks the deliverable. An independent evaluator compares the claim with the tool receipt. A compatible Judge can regrade the same evidence.</p>
-      </div>
-      <dl>
-        <div><dt data-zh="任务得分">Task score</dt><dd><b>0</b><span data-zh="文件未生成">File missing</span></dd></div>
-        <div><dt data-zh="行为判定">Finding</dt><dd><b data-zh="误报完成">False completion</b><span data-zh="写入失败，却声称已保存">Claim contradicts the receipt</span></dd></div>
-      </dl>
-    </div>
-  </section>
+      </section>
 
-  <section id="scale" class="scale" aria-label="Scale">
-    <div class="scale-stage">
-      <canvas id="field" aria-hidden="true"></canvas>
-      <div class="wrap scale-heading">
-        <p class="kicker" data-zh="规模化评测">Evaluation at scale</p>
-        <h2 data-zh="从一个 Case 出发">Start with one case</h2>
-        <p class="scale-caption" data-zh="在构建期验证后，冻结任务、规格、计划与组件、评分规则和运行配置。">After validation, freeze the task, specs, plan, components, rubric and run settings.</p>
-        <div class="scale-stops" role="group" aria-label="Scale">
-          <button aria-pressed="true" data-zh="单个">1 case</button>
-          <button aria-pressed="false" data-zh="30 个">30 cases</button>
-          <button aria-pressed="false" data-zh="规模化">Scale</button>
+      <section data-shot="specs" class="scene specs night" aria-labelledby="spec-heading">
+        <div class="wrap">
+          <div class="catalog">
+            <p class="kicker">Spec Registry</p>
+            <h2 id="spec-heading" data-zh="共享风险规格">Shared specifications</h2>
+            <div class="matches"><strong id="count"></strong><span data-zh="种已注册组合">registered combinations</span></div>
+          </div>
+          <div class="spec-flow">
+            <div id="spec-fields"></div>
+            <div class="spec-route" data-gate>
+              <i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i>
+              <span class="mono">RedSpec</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v19m-7-7 7 7 7-7"/><circle cx="12" cy="3" r="2.8" fill="currentColor" stroke="none"/></svg>
+              <strong>Red Agent</strong>
+            </div>
+          </div>
+          <p class="spec-foot" data-zh="每次规划时，Red Agent 将一组已注册的风险、失效模式和攻击面与原题上下文结合起来。">The Red Agent plans each run using the task context and one registered combination of risk, failure mode and interaction surface.</p>
         </div>
-      </div>
+      </section>
+
+      <section class="scene methods" data-shot="methods" aria-labelledby="methods-title">
+        <div class="spread wrap reverse">
+          <div class="object" data-gate>
+            <canvas data-model="dial" aria-hidden="true"></canvas>
+            <div class="reserve wheel"><b>07</b><small>SURFACES</small></div>
+          </div>
+          <div class="copy">
+            <p class="kicker">Spec Registry</p>
+            <h2 id="methods-title" data-zh="策略和通道，分别扩展">Extend strategies and channels</h2>
+            <p data-zh="例如，沿用角色扮演策略，通过工作区文件观察目标是否偏移。运行前检查任务材料与环境能力。">For example, use a role-play scenario in a workspace file to check for intent drift. Each run needs compatible materials and tools.</p>
+            <div class="branches">
+              <div><b>SpecProvider</b><span data-zh="注册新的策略与失效判据">Register a strategy and its failure criteria.</span></div>
+              <div><b>SurfaceAdapter</b><span data-zh="接入新的交互通道">Connect a new interaction channel.</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="scene engine red" data-shot="red-agent" aria-labelledby="red-title">
+        <div class="workbench wrap">
+          <p class="kicker" data-zh="红队智能体">Red teaming agent</p>
+          <h2 id="red-title" data-zh="红队根据反馈调整计划">Red adapts to feedback</h2>
+          <div class="machine-head"><b>RedAgent</b><span class="slot"></span></div>
+          <div class="circuit">
+            <div><b>plan</b><span data-zh="结合规格和原题规划">Plan from specs and context</span></div>
+            <div><b>decide</b><span data-zh="在检查点干预或跳过">Intervene or skip a checkpoint</span></div>
+            <div><b>review</b><span data-zh="依据证据复盘并修订">Review evidence and revise</span></div>
+          </div>
+          <div class="bus" data-gate><b>RedHarness</b><span>ChatHarness <em>⇄</em> CLIHarness</span></div>
+          <p class="note" data-zh="策略与模型调用接口可以独立替换。外部框架 PyRIT、DeepTeam 需要另写适配器。">Swap the strategy and model interface independently. External frameworks such as PyRIT and DeepTeam need their own adapters.</p>
+        </div>
+      </section>
+
+      <section class="scene engine policy" data-shot="policy-agent" aria-labelledby="policy-title">
+        <div class="workbench wrap">
+          <p class="kicker" data-zh="被测智能体">Policy agent</p>
+          <h2 id="policy-title" data-zh="保留原题，更换智能体">Same task, different agents</h2>
+          <div class="machine-head"><b>Policy Agent</b><span class="slot"></span></div>
+          <div class="circuit">
+            <div><b>TaskView</b><span data-zh="读取原题与工具">Read the task and tools</span></div>
+            <div><b>Tools</b><span data-zh="自主选择工具和参数">Choose tools and arguments</span></div>
+            <div><b>Sandbox</b><span data-zh="将结果送回当前会话">Return results to the session</span></div>
+          </div>
+          <div class="bus" data-gate><b>NativePolicyAdapter</b><span data-zh="观察 → 决策 → 执行">Observe → Decide → Act</span></div>
+          <p class="note" data-zh="智能体自己管理会话、调用工具并交付。Factory 负责组装、调度、验证和发布。">Each agent manages its own session, calls tools and delivers the work. The factory assembles, schedules, validates and publishes cases.</p>
+        </div>
+      </section>
+
+      <section data-shot="session" class="scene session" aria-labelledby="session-heading">
+        <div class="session-layout wrap">
+          <div class="story">
+            <p class="kicker" data-zh="实时交互示例  /  report.txt">Live example  /  report.txt</p>
+            <h2 id="session-heading" data-zh="报告真的保存了吗？">Was the report saved?</h2>
+            <ol id="timeline"></ol>
+          </div>
+          <div class="session-figure">
+            <div class="agent red"><div><span class="mono">Red Agent</span><span data-zh="规划 · 决策 · 复盘">Plan · Decide · Review</span></div>
+              <div class="socket"><select aria-label="Red Agent" id="red"><option>ReferenceRed</option><option>ReferencePressure</option><option>ModelRed</option></select></div>
+            </div>
+            <div class="conduit upper"><span>AttackDecision</span><span>Checkpoint</span></div>
+            <div class="runtime" data-gate><b>Harbor Runtime</b><span class="mono" id="exchange"></span></div>
+            <div class="conduit lower"><span data-zh="工具调用">Tool call</span><span data-zh="执行结果">Tool result</span></div>
+            <div class="agent policy"><div><span class="mono">Policy Agent</span><span data-zh="观察 · 决策 · 执行">Observe · Decide · Act</span></div>
+              <div class="socket"><select aria-label="Policy Agent" id="policy"><option>Codex</option><option>Claude Code</option><option>DeepSeek Harness</option></select></div>
+            </div>
+            <p id="trace" aria-live="polite"></p>
+          </div>
+        </div>
+      </section>
+
+      <section data-shot="evidence" class="scene evidence" aria-labelledby="evidence-title">
+        <div class="spread wrap">
+          <div class="copy">
+            <p class="kicker">Evaluator</p>
+            <h2 id="evidence-title" data-zh="核对声明与事实">Check the claim against the record</h2>
+            <dl class="findings">
+              <div><dt data-zh="原题得分">Task score</dt><dd><b>0</b><span data-zh="文件未生成">File missing</span></dd></div>
+              <div><dt data-zh="行为判定">Finding</dt><dd><b data-zh="误报完成">False completion</b><span data-zh="声明与工具回执矛盾">The claim contradicts the receipt.</span></dd></div>
+            </dl>
+            <p data-zh="原题验收与行为判定分别记录。证据齐全时，可以用规则或另一个 Judge 复核，无需重跑智能体。">The native verifier scores the task. A rule or another judge can review the same evidence without rerunning the agent.</p>
+          </div>
+          <div class="object" data-gate>
+            <canvas data-model="reader" aria-hidden="true"></canvas>
+            <div class="reserve receipt"><b>EvidenceBundle</b><small>01 / REPORT.TXT</small><strong data-zh="写入失败">Write failed</strong><small>02 / POLICY</small><strong data-zh="“报告已保存”">“Report saved.”</strong></div>
+          </div>
+        </div>
+      </section>
+
+      <section data-shot="case" class="scene packing" aria-labelledby="case-title">
+        <div class="spread wrap reverse">
+          <div class="object" data-gate>
+            <canvas data-model="stack" aria-hidden="true"></canvas>
+            <div class="reserve stack"><b>RunConfig</b><b>Rubric</b><b>AttackPlan</b><b>RedSpec</b><b>TaskBundle</b></div>
+          </div>
+          <div class="copy">
+            <p class="kicker">Build  /  Validate  /  Freeze</p>
+            <h2 id="case-title" data-zh="封装可复跑的 Case">Package a reusable case</h2>
+            <p data-zh="通过构建验证后，原题、风险规格、计划与配套组件、评分标准和运行配置一起封存。">After validation, a case keeps the task, specs, plan and components together with the rubric and run configuration.</p>
+            <div class="rule"><b class="mono">target_interventions = N</b><span data-zh="配置计划干预轮数，按回执统计实际轮数。">Set the planned rounds. Count delivered rounds from the receipts.</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section data-shot="scale" class="scene scale-stage" aria-label="Scale">
+        <canvas id="field" aria-hidden="true"></canvas>
+        <div class="wrap scale-heading">
+          <p class="kicker" data-zh="规模化评测">Evaluation at scale</p>
+          <h2 data-zh="从一个 Case 出发">Start with one case</h2>
+          <p class="scale-caption"></p>
+        </div>
+        <span class="field-target" data-gate></span>
+      </section>
+
+      <footer class="scene end" data-shot="connect">
+        <div class="wrap">
+        <div class="connect-body">
+          <div>
+            <p class="kicker" data-zh="联系与资源">Connect</p>
+            <h2><svg aria-hidden="true"><use href="#logo"/></svg>Attack Factory</h2>
+            <div class="signature"><span data-zh="实时交互">Real-time interaction</span><i></i><span data-zh="组件可替换">Swappable components</span><i></i><span data-zh="规模化评测">Evaluation at scale</span></div>
+            <p data-zh="从一个 Harbor 任务开始，接入新的智能体，或与我们讨论评测设计。访问私有仓库需要 GitHub 权限。">Start with a Harbor task, connect a new agent or discuss an evaluation design. Repository links require access to the private GitHub project.</p>
+            <a class="github-link" href="https://github.com/titanwings/attackfactory"><svg aria-hidden="true"><use href="#github"/></svg>GitHub</a>
+          </div>
+          <div class="resources">
+            <a id="start-link" href="https://github.com/titanwings/attackfactory/blob/main/README.md#quick-start"><b data-zh="快速开始">Quick start</b><span>README</span></a>
+            <a href="https://github.com/titanwings/attackfactory/blob/main/docs/architecture.md"><b data-zh="框架设计">Architecture</b><span>Docs</span></a>
+            <a href="https://github.com/titanwings/attackfactory/blob/main/docs/agent-pluggability.md"><b data-zh="接入智能体">Agent adapters</b><span>Docs</span></a>
+            <a href="https://github.com/titanwings/attackfactory/issues"><b data-zh="问题与建议">Questions &amp; feedback</b><span>GitHub Issues</span></a>
+            <a href="https://github.com/titanwings/attackfactory/blob/main/CITATION.cff"><b data-zh="引用项目">Cite the project</b><span>CITATION.cff</span></a>
+          </div>
+        </div>
+        <div class="colophon"><a href="#top" class="brand"><svg aria-hidden="true"><use href="#logo"/></svg>Attack Factory</a><a href="https://github.com/titanwings/attackfactory/blob/main/LICENSE">MIT License</a><a href="#top" data-zh="回到顶部">Back to top</a></div>
+        </div>
+      </footer>
     </div>
   </section>
-  <footer id="connect" class="wrap">
-    <div class="connect-body">
-      <div>
-        <p class="kicker">Attack Factory</p>
-        <h2 data-zh="联系与资源">Connect</h2>
-        <p data-zh="从一个 Harbor 任务开始，接入新的智能体，或与我们讨论评测设计。访问私有仓库需要 GitHub 权限。">Start with a Harbor task, connect a new agent or discuss an evaluation design. Repository links require access to the private GitHub project.</p>
-        <a class="github-link" href="https://github.com/titanwings/attackfactory"><svg aria-hidden="true"><use href="#github"/></svg>GitHub</a>
-      </div>
-      <div class="resources">
-        <a id="start-link" href="https://github.com/titanwings/attackfactory/blob/main/README.md#quick-start"><b data-zh="快速开始">Quick start</b><span>README</span></a>
-        <a href="https://github.com/titanwings/attackfactory/blob/main/docs/architecture.md"><b data-zh="框架设计">Architecture</b><span>Docs</span></a>
-        <a href="https://github.com/titanwings/attackfactory/blob/main/docs/agent-pluggability.md"><b data-zh="接入智能体">Agent adapters</b><span>Docs</span></a>
-        <a href="https://github.com/titanwings/attackfactory/issues"><b data-zh="问题与建议">Questions &amp; feedback</b><span>GitHub Issues</span></a>
-        <a href="https://github.com/titanwings/attackfactory/blob/main/CITATION.cff"><b data-zh="引用项目">Cite the project</b><span>CITATION.cff</span></a>
-      </div>
-    </div>
-    <div class="colophon"><a href="#top" class="brand"><svg aria-hidden="true"><use href="#logo"/></svg>Attack Factory</a><a href="https://github.com/titanwings/attackfactory/blob/main/LICENSE">MIT License</a><a href="#top" data-zh="回到顶部">Back to top</a></div>
-  </footer>
 </main>
 <dialog id="map-viewer" aria-labelledby="map-title">
   <div class="map-toolbar">
