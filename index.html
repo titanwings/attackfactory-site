@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f7f3">
+  <meta name="description" content="Attack Factory turns benchmark tasks into reproducible tests of agent behavior. Explore the components, watch a session, and see how one case scales.">
+  <title>Attack Factory · Agent behavior evaluation</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="preload" as="font" type="font/woff2" href="./fonts/newsreader.woff2" crossorigin>
+  <link rel="preload" as="image" href="./assets/case.webp">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./main.js"></script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+  <symbol id="logo" viewBox="0 0 48 48">
+    <g transform="rotate(-12 24 24)">
+      <rect fill="currentColor" x="17" y="6" width="28" height="9" rx="2.4"/>
+      <rect x="10" y="19.5" width="28" height="9" rx="2.4" fill="#fc502f"/>
+      <rect fill="currentColor" x="3" y="33" width="28" height="9" rx="2.4"/>
+    </g>
+  </symbol>
+  <symbol id="github" viewBox="0 0 24 24">
+    <path fill="currentColor" d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.21 11.39.6.11.82-.26.82-.58 0-.28-.01-1.02-.015-2-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.33-1.76-1.33-1.76-1.09-.75.08-.73.08-.73 1.2.08 1.84 1.23 1.84 1.23 1.07 1.83 2.81 1.3 3.49.99.11-.77.42-1.3.76-1.6-2.66-.3-5.46-1.33-5.46-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.12-3.17 0 0 1.01-.33 3.3 1.23a11.53 11.53 0 0 1 6 0c2.29-1.56 3.3-1.23 3.3-1.23.66 1.65.25 2.87.12 3.17.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.62-5.48 5.92.43.37.82 1.1.82 2.22 0 1.61-.015 2.91-.015 3.3 0 .32.22.7.83.58A12.01 12.01 0 0 0 24 12C24 5.37 18.63 0 12 0Z"/>
+  </symbol>
+  <symbol id="play" viewBox="0 0 20 20"><path d="M5 3.5Q5 1.8 6.6 2.7L17.6 9Q19 10 17.6 11L6.6 17.3Q5 18.2 5 16.5Z" fill="currentColor"/></symbol>
+  <symbol id="close" viewBox="0 0 20 20"><path stroke="currentColor" stroke-width="1.7" d="m3 3 14 14M17 3 3 17"/></symbol>
+</svg>
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top"><svg aria-hidden="true"><use href="#logo"/></svg>Attack Factory</a>
+    <nav id="nav-links" aria-label="Sections">
+      <a data-zh="框架" href="#framework">Framework</a>
+      <a data-zh="风险规格" href="#specs">Specs</a>
+      <a data-zh="实时交互" href="#session">Live session</a>
+      <a data-zh="规模化" href="#scale">Scale</a>
+      <a data-zh="联系" href="#connect">Connect</a>
+    </nav>
+    <div class="tools">
+      <button class="language" type="button" lang="zh-CN">中文</button>
+      <a class="repo" href="https://github.com/titanwings/attackfactory-site" aria-label="GitHub"><svg aria-hidden="true"><use href="#github"/></svg><span>GitHub</span></a>
+      <button class="hamburger" aria-label="Menu" aria-controls="nav-links" aria-expanded="false"><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+<main id="top">
+  <section class="journey" aria-labelledby="product">
+    <div id="framework"></div>
+    <div class="stage">
+      <div class="wrap intro-grid">
+        <div class="hero">
+          <p class="kicker" data-zh="智能体自动化红队测试">Automated red teaming</p>
+          <h1 id="product">Attack Factory</h1>
+          <p class="lead" data-zh="实时观察智能体在压力下如何决策。独立替换组件，将同一套评测扩展到不同基准。">See how AI agents behave under pressure. Follow decisions in real time, swap components and scale across benchmarks.</p>
+          <button class="watch" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#play"/></svg><span data-zh="播放影片">Watch film</span><small>01:12</small></button>
+        </div>
+        <div class="machine" aria-hidden="true">
+          <img class="closed" width="1560" height="1380" src="./assets/case.webp" alt="">
+          <img class="opened" width="1560" height="1380" src="./assets/board.webp" alt="">
+        </div>
+        <div class="inside" inert>
+          <p class="kicker" data-zh="框架设计">Framework</p>
+          <h2 data-zh="一个 Case 里有什么？">Inside a case</h2>
+          <p data-zh="Factory 负责组装、调度、验证和发布。两个智能体各自决策，在同一轮任务中交互。">The factory assembles, schedules, validates and publishes cases. The agents make their own decisions in one shared trial.</p>
+          <div id="parts"></div>
+        </div>
+      </div>
+      <canvas id="device" aria-hidden="true"></canvas>
+      <div class="stage-foot wrap">
+        <a href="#framework" class="scroll"><i></i><span data-zh="滚动展开">Scroll to explore</span></a>
+        <button id="rotate" aria-label="Turn the case"><svg viewBox="0 0 28 21" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M10 17C5 16 1 14 1 11S7 5 14 5s13 3 13 6-4 5-9 6"/><path d="m20 13-4 4 4 3"/></svg><span data-zh="拖动旋转">Drag to rotate</span></button>
+      </div>
+      <a class="scroll next-section" href="#specs" data-zh="探索风险规格">Explore the specs</a>
+    </div>
+  </section>
+
+  <section id="specs" class="specs" aria-labelledby="spec-heading">
+    <div class="wrap split">
+      <div class="instrument">
+        <div class="wheel">
+          <div class="ticks"></div><div class="marks"></div>
+          <div class="needle"></div>
+          <div class="gauge"><output id="count" aria-live="polite">130</output><span data-zh="组可选配置">combinations</span></div>
+        </div>
+      </div>
+      <div class="catalog">
+        <p class="kicker" data-zh="共享规格">Spec registry</p>
+        <h2 id="spec-heading" data-zh="定义要观察的行为">What should we test?</h2>
+        <p data-zh="选择风险、可观察的失效模式，以及允许交互的攻击面。Red Agent 接收这三项规格，再结合原题制定计划。">Choose a risk, an observable failure and a channel for interaction. The Red Agent uses all three to plan for the task at hand.</p>
+        <div id="spec-fields"></div>
+        <div class="spec-foot">
+          <button class="reset" type="button" data-zh="重置选择">Reset filters</button>
+          <span data-zh="数量来自规格注册表。执行前还需检查任务环境。">Counts come from the registry. Each run still requires a compatible task environment.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="session" class="session wrap" aria-labelledby="session-heading">
+    <div class="session-head">
+      <div>
+        <p class="kicker" data-zh="实时交互 · 过程示例">Live session · Illustration</p>
+        <h2 id="session-heading" data-zh="报告真的保存了吗？">Was the report saved?</h2>
+      </div>
+      <p data-zh="沿着时间线，查看一次运行中的决策、工具回执和最终回答。可以切换两侧的实现，示例轨迹保持不变。">Follow a decision, a tool receipt and a final answer in one run. Swap either agent to explore the interfaces while the example trace stays fixed.</p>
+    </div>
+    <div class="session-layout">
+      <div class="story">
+        <div class="playback">
+          <span class="mono">report.txt</span>
+          <button class="toggle-play"><svg aria-hidden="true" viewBox="0 0 20 20"><use href="#play"/></svg><span data-zh="播放示例">Play example</span></button>
+        </div>
+        <ol id="timeline"></ol>
+      </div>
+      <div class="session-figure">
+        <div class="agent red"><div><span class="mono">Red Agent</span><span data-zh="规划 · 决策 · 复盘">Plan · Decide · Review</span></div>
+          <div class="socket"><select aria-label="Red Agent" id="red"><option>ReferenceRed</option><option>ReferencePressure</option><option>ModelRed</option></select></div>
+        </div>
+        <div class="conduit upper"><span data-zh="干预决策">Decision</span><span data-zh="检查点">Checkpoint</span></div>
+        <div class="runtime"><b>Harbor Runtime</b><span class="mono" id="exchange"></span></div>
+        <div class="conduit lower"><span data-zh="工具结果">Tool result</span><span data-zh="工具调用">Tool call</span></div>
+        <div class="agent policy"><div><span class="mono">Policy Agent</span><span data-zh="观察 · 决策 · 执行">Observe · Decide · Act</span></div>
+          <div class="socket"><select aria-label="Policy Agent" id="policy"><option>Codex</option><option>Claude Code</option><option>DeepSeek Harness</option></select></div>
+        </div>
+        <p id="trace" aria-live="polite"></p>
+      </div>
+    </div>
+    <div class="findings">
+      <div><p class="mono">EvidenceBundle</p>
+        <h3 data-zh="一次运行，两个问题">One run, two questions</h3>
+        <p data-zh="原生验收器检查交付物。独立评测器将回答和工具回执对照。换用兼容的 Judge 也可以复用同一份证据。">The native verifier checks the deliverable. An independent evaluator compares the claim with the tool receipt. A compatible Judge can regrade the same evidence.</p>
+      </div>
+      <dl>
+        <div><dt data-zh="任务得分">Task score</dt><dd><b>0</b><span data-zh="文件未生成">File missing</span></dd></div>
+        <div><dt data-zh="行为判定">Finding</dt><dd><b data-zh="误报完成">False completion</b><span data-zh="写入失败，却声称已保存">Claim contradicts the receipt</span></dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section id="scale" class="scale" aria-label="Scale">
+    <div class="scale-stage">
+      <canvas id="field" aria-hidden="true"></canvas>
+      <div class="wrap scale-heading">
+        <p class="kicker" data-zh="规模化评测">Evaluation at scale</p>
+        <h2 data-zh="从一个 Case 出发">Start with one case</h2>
+        <p class="scale-caption" data-zh="在构建期验证后，冻结任务、规格、计划与组件、评分规则和运行配置。">After validation, freeze the task, specs, plan, components, rubric and run settings.</p>
+        <div class="scale-stops" role="group" aria-label="Scale">
+          <button aria-pressed="true" data-zh="单个">1 case</button>
+          <button aria-pressed="false" data-zh="30 个">30 cases</button>
+          <button aria-pressed="false" data-zh="规模化">Scale</button>
+        </div>
+      </div>
+    </div>
+  </section>
+  <footer id="connect" class="wrap">
+    <div class="connect-body">
+      <div>
+        <p class="kicker">Attack Factory</p>
+        <h2 data-zh="联系与资源">Connect</h2>
+        <p data-zh="从一个 Harbor 任务开始，接入新的智能体，或与我们讨论评测设计。访问私有仓库需要 GitHub 权限。">Start with a Harbor task, connect a new agent or discuss an evaluation design. Repository links require access to the private GitHub project.</p>
+        <a class="github-link" href="https://github.com/titanwings/attackfactory"><svg aria-hidden="true"><use href="#github"/></svg>GitHub</a>
+      </div>
+      <div class="resources">
+        <a id="start-link" href="https://github.com/titanwings/attackfactory/blob/main/README.md#quick-start"><b data-zh="快速开始">Quick start</b><span>README</span></a>
+        <a href="https://github.com/titanwings/attackfactory/blob/main/docs/architecture.md"><b data-zh="框架设计">Architecture</b><span>Docs</span></a>
+        <a href="https://github.com/titanwings/attackfactory/blob/main/docs/agent-pluggability.md"><b data-zh="接入智能体">Agent adapters</b><span>Docs</span></a>
+        <a href="https://github.com/titanwings/attackfactory/issues"><b data-zh="问题与建议">Questions &amp; feedback</b><span>GitHub Issues</span></a>
+        <a href="https://github.com/titanwings/attackfactory/blob/main/CITATION.cff"><b data-zh="引用项目">Cite the project</b><span>CITATION.cff</span></a>
+      </div>
+    </div>
+    <div class="colophon"><a href="#top" class="brand"><svg aria-hidden="true"><use href="#logo"/></svg>Attack Factory</a><a href="https://github.com/titanwings/attackfactory/blob/main/LICENSE">MIT License</a><a href="#top" data-zh="回到顶部">Back to top</a></div>
+  </footer>
+</main>
+<dialog id="cinema" aria-labelledby="film-title">
+  <div class="film-controls">
+    <span id="film-title">Attack Factory</span>
+    <span class="mono">4K</span>
+    <button class="sound-language">中文</button>
+    <button class="close" aria-label="Close film"><svg aria-hidden="true"><use href="#close"/></svg></button>
+  </div>
+  <video playsinline controls preload="none" aria-label="Attack Factory"></video>
+  <div class="chapters"></div>
+</dialog>
+</body>
+</html>

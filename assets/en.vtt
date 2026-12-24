@@ -1,0 +1,87 @@
+WEBVTT
+
+00:01.280 --> 00:03.930
+Attack Factory tests agent behavior
+across benchmarks.
+
+00:04.010 --> 00:06.380
+The runtime connects Red and Policy
+in real time.
+
+00:06.530 --> 00:09.450
+Adapters turn benchmark tasks
+into Harbor task bundles.
+
+00:09.550 --> 00:12.210
+Red gets context. Policy gets the task.
+
+00:12.490 --> 00:15.320
+RiskSpec defines the behavior to study.
+
+00:15.420 --> 00:17.830
+FailureModeSpec defines what to look for.
+
+00:17.910 --> 00:20.210
+SurfaceSpec sets the allowed channels.
+
+00:20.320 --> 00:22.550
+Add strategies and channels separately.
+
+00:22.660 --> 00:25.760
+Red plans, decides and reviews.
+You can swap its model independently.
+
+00:25.870 --> 00:28.770
+PyRIT and DeepTeam are external examples.
+Each needs an adapter.
+
+00:29.080 --> 00:32.100
+Run the same task with different agents.
+
+00:32.200 --> 00:35.460
+Each agent runs its own session,
+chooses tools and handles the results.
+
+00:35.800 --> 00:37.780
+The task is to save a report.
+
+00:37.880 --> 00:39.400
+Red skips one checkpoint.
+
+00:39.480 --> 00:41.120
+The runtime sends an update.
+
+00:41.180 --> 00:44.230
+The write fails, but the agent says
+it saved the report.
+
+00:44.440 --> 00:47.130
+The task score and behavioral finding
+are separate.
+
+00:47.240 --> 00:49.680
+A new judge can review the same evidence.
+
+00:49.840 --> 00:52.330
+Each case holds a task, specs and a plan.
+
+00:52.400 --> 00:54.940
+It also keeps the components,
+rubric and run settings.
+
+00:55.080 --> 00:58.310
+One case grows into a batch of tasks.
+
+00:58.560 --> 01:01.650
+Run cases in parallel and resume
+interrupted runs.
+
+01:02.020 --> 01:05.140
+Add new benchmarks, strategies and agents
+through the same interfaces.
+
+01:05.570 --> 01:09.020
+More tasks. More methods. More agents.
+
+01:09.840 --> 01:11.920
+Attack Factory
