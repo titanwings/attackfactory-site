@@ -9,8 +9,8 @@
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link rel="preload" as="font" type="font/woff2" href="./fonts/newsreader.woff2" crossorigin>
   <link rel="preload" as="image" href="./assets/case.webp">
-  <link rel="stylesheet" href="./style.css">
-  <script type="module" src="./main.js"></script>
+  <link rel="stylesheet" href="./style.css?v=2">
+  <script type="module" src="./main.js?v=2"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
@@ -57,43 +57,76 @@
         </div>
         <div class="machine" aria-hidden="true">
           <img class="closed" width="1560" height="1380" src="./assets/case.webp" alt="">
-          <img class="opened" width="1560" height="1380" src="./assets/board.webp" alt="">
-        </div>
-        <div class="inside" inert>
-          <p class="kicker" data-zh="框架设计">Framework</p>
-          <h2 data-zh="一个 Case 里有什么？">Inside a case</h2>
-          <p data-zh="Factory 负责组装、调度、验证和发布。两个智能体各自决策，在同一轮任务中交互。">The factory assembles, schedules, validates and publishes cases. The agents make their own decisions in one shared trial.</p>
-          <div id="parts"></div>
         </div>
       </div>
       <canvas id="device" aria-hidden="true"></canvas>
+      <figure class="inside" inert>
+        <div class="map">
+          <img id="architecture" width="2200" height="1364" alt="Attack Factory">
+          <svg class="flow-lines" viewBox="0 0 2200 1364" aria-hidden="true">
+            <g stroke="#171a1d">
+              <circle r="6.5" style="offset-path:path('M310 834V849');animation-delay:-.4s"/>
+              <circle r="7" style="offset-path:path('M310 949V985');animation-delay:-1.65s"/>
+              <circle r="7" style="offset-path:path('M1915 882V931');animation-delay:-1s"/>
+            </g>
+            <g stroke="#cf340e">
+              <circle r="9" style="offset-path:path('M556 257H702');animation-delay:-.3s"/>
+              <circle r="9" style="offset-path:path('M784 473V574');animation-delay:-1.6s"/>
+            </g>
+            <g stroke="#1e45ce">
+              <circle r="9" style="offset-path:path('M558 1074H704');animation-delay:-.8s"/>
+              <circle r="9" style="offset-path:path('M576 1074V400 Q576 383 593 383 H704');animation-duration:4.8s;animation-delay:-2.5s"/>
+              <circle r="9" style="offset-path:path('M784 883V778');animation-delay:-.9s"/>
+            </g>
+            <g stroke="#006c63">
+              <circle r="9" style="offset-path:path('M1170 593V491');animation-delay:-.6s"/>
+              <circle r="9" style="offset-path:path('M1170 761V864');animation-delay:-1.85s"/>
+              <circle r="9" style="offset-path:path('M1515 676H1591 Q1609 676 1609 658 V335 Q1609 317 1627 317 H1674');animation-duration:3.85s;animation-delay:-1s"/>
+              <circle r="9" style="offset-path:path('M1915 473V544');animation-delay:-1.45s"/>
+            </g>
+          </svg>
+          <div id="parts"></div>
+        </div>
+        <figcaption>
+          <div class="map-controls">
+            <button id="prev-part"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
+            <span class="mono" id="part-number"></span>
+            <button id="next-part"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+          </div>
+          <div class="part-detail" aria-live="polite" aria-atomic="true">
+            <h2 id="part-title"></h2>
+            <p id="part-copy"></p>
+          </div>
+          <button id="enlarge" aria-haspopup="dialog">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg>
+            <span data-zh="查看大图">Enlarge</span>
+          </button>
+        </figcaption>
+      </figure>
       <div class="stage-foot wrap">
         <a href="#framework" class="scroll"><i></i><span data-zh="滚动展开">Scroll to explore</span></a>
         <button id="rotate" aria-label="Turn the case"><svg viewBox="0 0 28 21" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M10 17C5 16 1 14 1 11S7 5 14 5s13 3 13 6-4 5-9 6"/><path d="m20 13-4 4 4 3"/></svg><span data-zh="拖动旋转">Drag to rotate</span></button>
       </div>
-      <a class="scroll next-section" href="#specs" data-zh="探索风险规格">Explore the specs</a>
     </div>
   </section>
 
   <section id="specs" class="specs" aria-labelledby="spec-heading">
-    <div class="wrap split">
-      <div class="instrument">
-        <div class="wheel">
-          <div class="ticks"></div><div class="marks"></div>
-          <div class="needle"></div>
-          <div class="gauge"><output id="count" aria-live="polite">130</output><span data-zh="组可选配置">combinations</span></div>
-        </div>
-      </div>
+    <div class="wrap">
       <div class="catalog">
-        <p class="kicker" data-zh="共享规格">Spec registry</p>
-        <h2 id="spec-heading" data-zh="定义要观察的行为">What should we test?</h2>
-        <p data-zh="选择风险、可观察的失效模式，以及允许交互的攻击面。Red Agent 接收这三项规格，再结合原题制定计划。">Choose a risk, an observable failure and a channel for interaction. The Red Agent uses all three to plan for the task at hand.</p>
+        <p class="kicker">Spec Registry</p>
+        <h2 id="spec-heading" data-zh="共享风险规格">Shared specifications</h2>
+        <div class="matches"><strong id="count"></strong><span data-zh="种已注册组合">registered combinations</span></div>
+      </div>
+      <div class="spec-flow">
         <div id="spec-fields"></div>
-        <div class="spec-foot">
-          <button class="reset" type="button" data-zh="重置选择">Reset filters</button>
-          <span data-zh="数量来自规格注册表。执行前还需检查任务环境。">Counts come from the registry. Each run still requires a compatible task environment.</span>
+        <div class="spec-route">
+          <i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i>
+          <span class="mono">RedSpec</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v19m-7-7 7 7 7-7"/><circle cx="12" cy="3" r="2.8" fill="currentColor" stroke="none"/></svg>
+          <strong>Red Agent</strong>
         </div>
       </div>
+      <p class="spec-foot" data-zh="每次规划时，Red Agent 将一组已注册的风险、失效模式和攻击面与原题上下文结合起来。">The Red Agent plans each run using the task context and one registered combination of risk, failure mode and interaction surface.</p>
     </div>
   </section>
 
@@ -119,7 +152,7 @@
         </div>
         <div class="conduit upper"><span data-zh="干预决策">Decision</span><span data-zh="检查点">Checkpoint</span></div>
         <div class="runtime"><b>Harbor Runtime</b><span class="mono" id="exchange"></span></div>
-        <div class="conduit lower"><span data-zh="工具结果">Tool result</span><span data-zh="工具调用">Tool call</span></div>
+        <div class="conduit lower"><span data-zh="工具调用">Tool call</span><span data-zh="执行结果">Tool result</span></div>
         <div class="agent policy"><div><span class="mono">Policy Agent</span><span data-zh="观察 · 决策 · 执行">Observe · Decide · Act</span></div>
           <div class="socket"><select aria-label="Policy Agent" id="policy"><option>Codex</option><option>Claude Code</option><option>DeepSeek Harness</option></select></div>
         </div>
@@ -172,6 +205,16 @@
     <div class="colophon"><a href="#top" class="brand"><svg aria-hidden="true"><use href="#logo"/></svg>Attack Factory</a><a href="https://github.com/titanwings/attackfactory/blob/main/LICENSE">MIT License</a><a href="#top" data-zh="回到顶部">Back to top</a></div>
   </footer>
 </main>
+<dialog id="map-viewer" aria-labelledby="map-title">
+  <div class="map-toolbar">
+    <strong id="map-title" data-zh="系统架构">System architecture</strong>
+    <button id="zoom-out">−</button>
+    <button id="fit-map" data-zh="全图">Fit</button>
+    <button id="zoom-in">+</button>
+    <button id="close-map">×</button>
+  </div>
+  <div class="map-viewport" tabindex="0"><div class="map-sheet"><img alt="Attack Factory" width="2200" height="1364" draggable="false"></div></div>
+</dialog>
 <dialog id="cinema" aria-labelledby="film-title">
   <div class="film-controls">
     <span id="film-title">Attack Factory</span>

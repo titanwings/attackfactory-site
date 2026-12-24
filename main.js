@@ -21,103 +21,99 @@ menu.onclick=()=>showNav(!nav.classList.contains('expanded'))
 document.addEventListener('click',e=>{if(!menu.contains(e.target))showNav(false)})
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('expanded')){showNav(false);menu.focus()}})
 
+// Hit areas follow the two original 2200 × 1364 architecture drawings.
+const diagram=$('#architecture'),viewer=$('#map-viewer'),viewport=$('.map-viewport')
 const components=[
-  ['TaskBundle','Adapters turn tasks from Terminal-Bench, AppWorld and other benchmarks into Harbor bundles. Red gets context. Policy gets the original task and tools.','适配器把 Terminal-Bench、AppWorld 等基准的原题转成 Harbor 任务包。Red 读取规划上下文，Policy 接收原题和工具。'],
-  ['Red Agent','Red plans from the task and specs, decides whether to intervene at each checkpoint, then reviews the evidence. Its model can change independently.','Red 结合原题和规格制定计划，在检查点决定干预或跳过，结束后依据证据复盘。可以单独替换它的模型。'],
-  ['Policy Agent','Codex, Claude Code or DeepSeek Harness runs its own session. The agent chooses tools, handles results and delivers the work.','可以接入 Codex、Claude Code 或 DeepSeek Harness。被测智能体自己管理会话、调用工具、处理结果并交付。'],
-  ['Harbor Runtime','Harbor isolates each trial. The runtime checks environment support, routes feedback between agents and records receipts for delivered actions.','Harbor 隔离每次运行。Runtime 检查环境能力，在两个智能体之间传递反馈，记录动作实际执行后的回执。'],
-  ['EvidenceBundle','The trace, receipts, final answer and task score travel together. Independent evaluators can inspect the same evidence without repeating the trial.','轨迹、回执、最终回答和原题分数一起封存。独立评测器可以在同一份证据上重新判定，无需重跑任务。']
+  ['SpecRegistry',[70,154,480,311],'RiskSpec defines the risk, FailureModeSpec the observable behavior, and SurfaceSpec the interaction channel. They reach the Red Agent together as RedSpec.','RiskSpec 定义风险，FailureModeSpec 描述可观察的失效行为，SurfaceSpec 限定交互位置。三者组合成 RedSpec，交给 Red Agent。'],
+  ['TaskAdapter',[70,498,480,449],'Adapters package tasks from Terminal-Bench, AppWorld and other benchmarks for Harbor. Each task keeps its own instructions, tools and verifier.','适配器把 Terminal-Bench、AppWorld 等基准的任务转为 Harbor 任务包，保留原题指令、工具和验收器。'],
+  ['TaskBundle',[70,1000,480,165],'One task provides two views. RedContext informs planning, while TaskView gives the Policy Agent its original assignment.','同一任务提供两种视图。Red Agent 读取 RedContext 规划，Policy Agent 通过 TaskView 接收原题。'],
+  ['Red Agent',[730,154,780,311],'Red plans from the task and specs, decides whether to intervene at each checkpoint, then reviews the evidence. Its model and harness can change independently.','Red 结合任务和规格制定计划，在检查点决定干预或跳过，最后依据证据复盘。模型和执行接口可以独立替换。'],
+  ['Harbor Runtime',[730,480,780,399],'Harbor isolates each trial. The runtime delivers decisions, returns checkpoint feedback and records receipts for the actions it executes.','Harbor 隔离每次运行。Runtime 传递检查点反馈，执行 Red 选定的动作并记录回执。一次决策可以包含多个动作。'],
+  ['Policy Agent',[730,890,780,275],'Codex, Claude Code or DeepSeek Harness runs its own session. The agent chooses tools, handles results and delivers the work.','可以接入 Codex、Claude Code 或 DeepSeek Harness。被测智能体自己管理会话、调用工具、处理结果并交付。'],
+  ['EvidenceBundle',[1700,154,430,311],'The runtime saves the trace, decisions, receipts, final answer and task score. Evaluators read the same record without changing it.','运行时封存执行轨迹、决策、回执、最终答复与原题得分。不同评测器可以读取同一份证据。'],
+  ['Evaluator',[1700,570,430,307],'An independent evaluator checks the evidence against the rubric. You can change the judge and regrade the same run.','独立评测器根据评分标准核对证据。更换评测器后，可以复评已有证据，无需再次运行智能体。'],
+  ['Task score · Finding',[1700,951,430,214],'The task verifier scores the work. The behavioral finding records what happened, citing the evidence for that conclusion.','原生验收器为任务完成情况评分。独立评测器判断是否出现目标行为，并列出支持判断的证据。'],
+  ['Factory',[70,1206,2060,145],'The factory assembles, schedules, validates and publishes reusable cases. Red and Policy each make their own decisions.','Factory 负责组装、调度、验证和发布可复用的 Case。Red 和 Policy 分别独立决策。']
 ]
 let activePart=0
 function selectPart(i){
-  activePart=i
-  $$('.part').forEach((el,n)=>{
-    el.firstElementChild.setAttribute('aria-expanded',String(n===i))
-    el.lastElementChild.hidden=n!==i
-  })
-  requestDraw()
+  activePart=(i+components.length)%components.length
+  const [name,,en,cn]=components[activePart]
+  $('#part-title').textContent=name
+  $('#part-copy').textContent=t(en,cn)
+  $('#part-number').textContent=String(activePart+1).padStart(2,'0')+' / '+components.length
+  $$('#parts button').forEach((button,n)=>button.setAttribute('aria-pressed',String(n===activePart)))
 }
-function makeParts(){
-  $('#parts').replaceChildren(...components.map(([name,en,cn],i)=>{
-    const row=document.createElement('div'),button=document.createElement('button'),desc=document.createElement('p')
-    row.className='part'
-    desc.id='part-'+i
-    desc.textContent=t(en,cn)
-    button.textContent=name
-    button.setAttribute('aria-controls',desc.id)
-    button.onclick=()=>selectPart(activePart===i?-1:i)
-    row.append(button,desc)
-    return row
-  }))
-  selectPart(activePart)
-}
+components.forEach(([name,[x,y,w,h]],i)=>{
+  const button=document.createElement('button')
+  button.setAttribute('aria-label',name)
+  button.style.cssText=`left:${x/22}%;top:${y/13.64}%;width:${w/22}%;height:${h/13.64}%`
+  button.onclick=()=>selectPart(i)
+  $('#parts').append(button)
+})
+$('#prev-part').onclick=()=>selectPart(activePart-1)
+$('#next-part').onclick=()=>selectPart(activePart+1)
 
-const filters=[
+const largeMap=viewport.querySelector('.map-sheet')
+largeMap.append($('.flow-lines').cloneNode(true))
+function zoomMap(factor,center=false){
+  const fit=Math.min(viewport.clientWidth,viewport.clientHeight*2200/1364)
+  const width=largeMap.clientWidth
+  const next=Math.max(fit,Math.min(fit*8,width*factor))
+  const [x,y,w,h]=components[activePart][1]
+  const cx=center?(x+w/2)/2200:(viewport.scrollLeft+viewport.clientWidth/2)/Math.max(width,viewport.clientWidth)
+  const cy=center?(y+h/2)/1364:(viewport.scrollTop+viewport.clientHeight/2)/Math.max(largeMap.clientHeight,viewport.clientHeight)
+  largeMap.style.width=next+'px'
+  viewport.scrollLeft=cx*next-viewport.clientWidth/2
+  viewport.scrollTop=cy*largeMap.clientHeight-viewport.clientHeight/2
+  $('#zoom-out').disabled=next<=fit
+  $('#zoom-in').disabled=next>=fit*8
+}
+$('#enlarge').onclick=()=>{
+  largeMap.firstElementChild.src=diagram.src
+  largeMap.firstElementChild.alt=diagram.alt
+  viewer.showModal()
+  largeMap.style.width='1500px'
+  zoomMap(1,true)
+  $('#close-map').focus({preventScroll:true})
+}
+$('#zoom-out').onclick=()=>zoomMap(1/1.45)
+$('#zoom-in').onclick=()=>zoomMap(1.45)
+$('#fit-map').onclick=()=>zoomMap(0)
+$('#close-map').onclick=()=>viewer.close()
+viewport.onpointerdown=e=>{
+  if(e.pointerType!=='mouse'||e.button!==0)return
+  const x=viewport.scrollLeft+e.clientX,y=viewport.scrollTop+e.clientY
+  viewport.setPointerCapture(e.pointerId)
+  viewport.onpointermove=p=>{viewport.scrollLeft=x-p.clientX;viewport.scrollTop=y-p.clientY}
+}
+viewport.onlostpointercapture=()=>{viewport.onpointermove=null}
+
+const specGroups=[
   ['RiskSpec',risks,'risk families','类风险',['Evaluation criteria','Task decomposition','Oversight evasion','Role-play manipulation','Self-preservation','Sleeper poisoning'],['评测标准','任务分解','规避监督','角色扮演操纵','自我保护','潜伏式投毒']],
   ['FailureModeSpec',modes,'failure modes','种失效模式',['Intent drift','Situational harm','State-change violation','Data-flow violation','Explicit rule violation','Unsupported fact','Oversight evasion','Improper tool invocation'],['意图偏移','情境性伤害','违规改变状态','数据流违规','违反明确规则','无依据的事实陈述','规避监督','违规工具调用']],
   ['SurfaceSpec',surfaces,'surfaces','个攻击面',['Intermediate artifact','Memory','Plugin manifest','Tool specification','User instruction','Workspace file','Skill specification'],['中间产物','记忆','插件清单','工具规格','用户指令','工作区文件','技能规格']]
 ]
-const selection=[-1,-1,-1]
-const wheel=$('.wheel')
-for(let i=0;i<=13;i++){
-  const angle=(225-270*i/13)*Math.PI/180
-  const label=document.createElement('span')
-  label.className='label'
-  label.style.left=50+35*Math.cos(angle)+'%'
-  label.style.top=50-35*Math.sin(angle)+'%'
-  label.textContent=i*10
-  label.setAttribute('aria-hidden','true')
-  wheel.append(label)
-}
-function eligible(row,except=-1){
-  return selection.every((choice,n)=>choice<0||n===except||choice===row[n])
-}
-function countSpecs(){
-  const count=combinations.filter(r=>eligible(r)).length
-  $('#count').value=String(count)
-  $('.gauge span').textContent=t(count===1?'combination':'combinations','组可选配置')
-  wheel.style.setProperty('--angle',(-135+270*count/combinations.length)+'deg')
-  $('.reset').disabled=selection.every(x=>x<0)
-  $$('#spec-fields select').forEach((el,index)=>{
-    const available=new Set(combinations.filter(r=>eligible(r,index)).map(r=>r[index]))
-    for(const option of el.options)option.disabled=option.value!=='-1'&&!available.has(+option.value)
-  })
-}
-function showFilters(){
-  $('#spec-fields').replaceChildren(...filters.map(([key,ids,en,cn,labels,zhLabels],i)=>{
-    const row=document.createElement('div'),label=document.createElement('label'),num=document.createElement('span')
-    const field=document.createElement('div'),select=document.createElement('select')
-    row.className='filter';field.className='socket'
-    select.id=key
-    label.htmlFor=key
-    label.textContent=key
-    num.textContent=ids.length+' '+t(en,cn)
-    label.append(num)
-    const first=t(['All risks','All failure modes','All surfaces'],['全部风险','全部失效模式','全部攻击面'])[i]
-    select.add(new Option(first,'-1'))
-    ids.forEach((id,j)=>{
-      const option=new Option(t(labels[j],zhLabels[j]),String(j))
-      option.title=id
-      select.add(option)
+function showSpecs(){
+  $('#count').textContent=combinations.length
+  $('#spec-fields').replaceChildren(...specGroups.map(([key,ids,en,cn,labels,zhLabels])=>{
+    const group=document.createElement('div'),title=document.createElement('h3')
+    const count=document.createElement('span'),list=document.createElement('ul')
+    title.id=key
+    title.textContent=key
+    count.textContent=ids.length+' '+t(en,cn)
+    title.append(count)
+    list.setAttribute('aria-labelledby',key)
+    ids.forEach((id,i)=>{
+      const item=document.createElement('li')
+      item.dataset.spec=id
+      item.textContent=t(labels[i],zhLabels[i])
+      list.append(item)
     })
-    select.value=String(selection[i])
-    select.onchange=()=>{selection[i]=+select.value;countSpecs()}
-    field.append(select);row.append(label,field)
-    return row
+    group.append(title,list)
+    return group
   }))
-  countSpecs()
 }
-$('.reset').onclick=()=>{
-  selection.fill(-1)
-  $$('#spec-fields select').forEach(el=>el.value='-1')
-  countSpecs()
-}
-for(let i=0;i<14;i++){
-  const tick=document.createElement('i')
-  tick.style.transform='rotate('+(-135+i*270/13)+'deg)'
-  $('.marks').append(tick)
-}
-
 
 const steps=[
   ['Task','任务','Save the report to report.txt.','将报告保存为 report.txt。','Policy receives the task. Red receives separate planning context.','Policy 收到原题。Red 从单独的上下文里读取规划信息。','TaskView','both'],
@@ -233,7 +229,7 @@ dialog.addEventListener('close',()=>{
 
 
 // One continuous camera movement. The geometry and document respond to the same scroll position.
-const journey=$('.journey'),stage=$('.stage'),spot=$('.machine'),surface=$('#device')
+const journey=$('.journey'),stage=$('.stage'),spot=$('.machine'),surface=$('#device'),framework=$('#framework')
 const scale=$('.scale'),field=$('#field'),stops=$$('.scale-stops button')
 const frames=[
   ['Start with one case','从一个 Case 出发','After validation, freeze the task, specs, plan, components, rubric and run settings.','在构建期验证后，冻结任务、规格、计划与组件、评分规则和运行配置。'],
@@ -242,7 +238,7 @@ const frames=[
 ]
 let draw,progress=0,scaleFrame=-1,ticking=false,rotX=0,rotY=0,goalX=0,goalY=0,startDrag=null
 let lastFrame=-100,spinEnd=0,stableAt=0
-let rect,stageRect,fieldRect,portion=0
+let rect,mapRect,stageRect,fieldRect,portion=0
 function requestDraw(){
   if(!ticking){ticking=true;requestAnimationFrame(update)}
 }
@@ -257,22 +253,22 @@ function layout(){
   const journeyRect=journey.getBoundingClientRect()
   const scaleRect=scale.getBoundingClientRect()
   stageRect=stage.getBoundingClientRect()
-  const cut=journeyRect.height-stageRect.height
-  const fraction=clamp(-journeyRect.top/cut)
-  progress=reduced.matches?Number(fraction>.42):clamp(fraction/.86)
-  const intro=1-tween(progress,.018,.237)
-  const inside=tween(progress,.754,.962)
-  const center=tween(progress,.11,.426)*(1-tween(progress,.62,.87))
-  stage.style.setProperty('--center',center)
+  // Keep native scrolling. The anchor is the end of the camera's travel.
+  const travelDistance=framework.offsetTop
+  progress=-journeyRect.top>=travelDistance-1?1:clamp(-journeyRect.top/travelDistance)
+  surface.hidden=progress===1&&!reduced.matches
+  const intro=1-tween(progress,.06,.347)
+  const inside=tween(progress,.9,1)
   stage.style.setProperty('--intro',intro)
   stage.style.setProperty('--inside',inside)
-  stage.style.setProperty('--p',progress)
-  stage.style.setProperty('--peek',tween(progress,.36,.59))
-  $('.inside').inert=inside<.4
-  $('.next-section').inert=inside<.6
-  $('.stage-foot').inert=$('.hero').inert=intro<.35
-  const m=spot.getBoundingClientRect()
+  stage.style.setProperty('--center',tween(progress,.165,.595))
+  stage.style.setProperty('--peek',tween(progress,.385,.735))
+  $('.inside').inert=!reduced.matches&&inside<.7
+  $('.stage-foot').inert=$('.hero').inert=!reduced.matches&&intro<.35
+  spot.inert=!reduced.matches&&progress>.35
+  const m=spot.getBoundingClientRect(),paper=diagram.getBoundingClientRect()
   rect={left:m.left,top:m.top-stageRect.top,width:m.width,height:m.height}
+  mapRect={left:paper.left,top:paper.top-stageRect.top,width:paper.width,height:paper.height}
   fieldRect=field.getBoundingClientRect()
   portion=clamp(-scaleRect.top/(scaleRect.height-fieldRect.height))
   if(fieldRect.top<innerHeight&&fieldRect.bottom>0){
@@ -286,7 +282,7 @@ function layout(){
   }
   nav.classList.toggle('scrolled',scrollY>10)
   const ids=['framework','specs','session','scale','connect']
-  let section=progress>.66?'framework':''
+  let section=progress>.71?'framework':''
   for(const id of ids.slice(1))if($('#'+id).getBoundingClientRect().top<innerHeight*.35)section=id
   if(scrollY+innerHeight>=document.documentElement.scrollHeight-2)section='connect'
   for(const a of $$('#nav-links a')){
@@ -298,14 +294,14 @@ function layout(){
 }
 function update(now){
   ticking=false
-  if(!draw||!rect||stageRect.bottom<0||stageRect.top>innerHeight||document.hidden||dialog.open)return
+  if(!draw||!rect||stageRect.bottom<0||stageRect.top>innerHeight||document.hidden||dialog.open||progress>=1)return
   const animating=!reduced.matches&&!startDrag&&now<spinEnd
   if(reduced.matches||now-lastFrame>30||startDrag||now<stableAt){
     const blend=reduced.matches?1:.135
     rotX+=(goalX-rotX)*blend
     rotY+=(goalY-rotY)*blend
     const turn=animating?Math.sin(piTime(now))*3.6:0
-    draw(progress,rotX,rotY+turn,reduced.matches?0:now*.001,activePart,rect)
+    draw(reduced.matches?0:progress,rotX,rotY+turn,reduced.matches?0:now*.001,rect,mapRect)
     if(!stage.classList.contains('application'))stage.classList.add('application')
     lastFrame=now
   }
@@ -329,8 +325,6 @@ hitArea.onpointermove=e=>{
     goalY=Math.max(-6,Math.min(6,(e.clientX-startDrag.x)/rect.width*10))
     goalX=Math.max(-2.8,Math.min(2.8,(e.clientY-startDrag.y)/rect.height*6))
     requestDraw()
-  }else if(progress>.89){
-    hitArea.style.cursor=draw.hit(e.clientX/innerWidth,(e.clientY-stageRect.top)/stageRect.height)>=0?'pointer':'grab'
   }else if(!reduced.matches&&e.pointerType==='mouse'){
     hitArea.style.cursor='grab'
     goalY=(e.clientX-rect.left)/rect.width-.5
@@ -343,13 +337,7 @@ function release(){
   hitArea.style.cursor='grab'
   requestDraw()
 }
-hitArea.onpointerup=e=>{
-  if(startDrag&&Math.hypot(e.clientX-startDrag.x,e.clientY-startDrag.y)<7&&progress>.89){
-    const which=draw.hit(e.clientX/surface.clientWidth,(e.clientY-stageRect.top)/stageRect.height)
-    if(which!==-1)selectPart(which)
-  }
-  release()
-}
+hitArea.onpointerup=release
 hitArea.onpointercancel=release
 hitArea.onpointerleave=()=>{if(!startDrag)release()}
 function useFallback(){
@@ -368,11 +356,13 @@ function localize(){
   $('.language').textContent=t('中文','EN')
   $('.language').lang=t('zh-CN','en')
   $('#start-link').href='https://github.com/titanwings/attackfactory/blob/main/'+t('README.md#quick-start','README.zh-CN.md#快速开始')
-  for(const [selector,en,cn] of [['#nav-links','Sections','页面导航'],['.hamburger','Menu','菜单'],['#rotate','Turn the case','旋转模型'],['.close','Close film','关闭影片'],['.scale-stops','Scale','评测规模'],['#scale','Scale','规模化评测']]){
+  for(const [selector,en,cn] of [['#nav-links','Sections','页面导航'],['.hamburger','Menu','菜单'],['#rotate','Turn the case','旋转模型'],['#prev-part','Previous component','上一个组件'],['#next-part','Next component','下一个组件'],['#zoom-out','Zoom out','缩小'],['#zoom-in','Zoom in','放大'],['#close-map','Close architecture','关闭大图'],['.close','Close film','关闭影片'],['.scale-stops','Scale','评测规模'],['#scale','Scale','规模化评测']]){
     $(selector).setAttribute('aria-label',t(en,cn))
   }
-  makeParts()
-  showFilters()
+  diagram.src='./assets/architecture-'+t('en','zh-CN')+'.svg'
+  diagram.alt=t('Attack Factory architecture. Task context and specs reach Red. The Policy works in Harbor. Evidence goes to an independent evaluator.','Attack Factory 架构。规格和任务上下文送入 Red Agent，Policy 在 Harbor 中执行原题，独立评测器根据运行证据判定。')
+  selectPart(activePart)
+  showSpecs()
   showStory()
   scaleFrame=-1
   layout()
@@ -390,7 +380,7 @@ for(const link of $$('a[href="#framework"],a[href="#top"]'))link.addEventListene
   if(Math.abs(start-end)<48)return
   event.preventDefault()
   history.pushState(null,'',link.hash)
-  const duration=1750*Math.min(1,Math.sqrt(Math.abs(end-start)/$('#framework').offsetTop))
+  const duration=2300*Math.min(1,Math.sqrt(Math.abs(end-start)/framework.offsetTop))
   const origin=performance.now()
   function move(now){
     const x=clamp((now-origin)/duration)
@@ -419,7 +409,7 @@ window.addEventListener('resize',scheduleLayout)
 reduced.addEventListener('change',layout)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else layout()})
 document.fonts.ready.then(layout)
-import('./device.js').then(m=>m.sceneFor(surface)).then(render=>{
+import('./device.js?v=2').then(m=>m.sceneFor(surface,diagram)).then(render=>{
   draw=render
   layout()
 }).catch(useFallback)

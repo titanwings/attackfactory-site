@@ -22,7 +22,7 @@ function billet(w,h,d,corner,bevel){
 }
 
 // Rolled edges, brushed fittings and ink layers follow the physical case in the film.
-const ink = '#24272a', cream = '#d3d3cf', orange = '#f53912', cobalt = '#2644b7'
+const ink = '#24272a', cream = '#d3d3cf', orange = '#f53912'
 const clamp = x => Math.max(0, Math.min(1, x))
 function ramp(x,a,b) {
   const q = clamp((x-a)/(b-a))
@@ -35,12 +35,12 @@ function group(parent,x=0,y=0,z=0) {
   return g
 }
 
-export async function sceneFor(canvas) {
+export async function sceneFor(canvas,diagram) {
   const renderer = new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'low-power'})
   renderer.setClearColor(0,0)
   renderer.toneMapping = T.NeutralToneMapping
   const scene = new T.Scene(), camera = new T.PerspectiveCamera(33,1,.2,60)
-  const rig = group(scene), body = group(rig), lid = group(rig), board = group(body,0,.134,0)
+  const rig = group(scene), body = group(rig), lid = group(rig)
   const solids = new Map(), surfaces = new Map()
   const metal = new T.MeshStandardMaterial({color:'#dadce0',metalness:.86,roughness:.24})
   const brass = new T.MeshStandardMaterial({color:'#e5be75',metalness:.76,roughness:.36})
@@ -168,77 +168,15 @@ export async function sceneFor(canvas) {
     for(let i=0;i<6;i++)slab(body,.025,.108,.025,.011,.006,'#080908',2.204*x,-.168,-1.28+i*.064)
   }
 
-  // The two paths share a task. The middle pair of traces carries decisions and feedback.
-  slab(board,4.17,.032,3.29,.211,.012,'#e8e7dd')
-  for(const x of [-1,1])for(const z of [-1,1])screw(board,x*1.91,.016,z*1.47,.049)
-  const traces=[
-    {c:orange,xy:[[-1.53,-.25],[-1.53,-.84],[-1.33,-1.04],[-.5,-1.04]]},
-    {c:cobalt,xy:[[-1.53,.25],[-1.53,.84],[-1.33,1.04],[-.5,1.04]]},
-    {c:ink,xy:[[-.28,-.86],[-.28,-.15]]},
-    {c:orange,xy:[[.28,-.15],[.28,-.86]]},
-    {c:cobalt,xy:[[-.28,.2],[-.28,.86]]},
-    {c:ink,xy:[[.28,.86],[.28,.15]]},
-    {c:'#187665',xy:[[.57,0],[1.25,0]]}
-  ]
-  print(board,4,3.1,0,.018,0,(c,w,h)=>{
-    c.translate(w/2,h/2)
-    c.scale(w/4,h/3.1)
-    c.fillStyle='#cac9bf'
-    for(let ix=-17;ix<=17;ix++) for(let iz=-13;iz<=13;iz++) c.fillRect(.1*ix,.1*iz,.01,.01)
-    c.lineWidth=.018
-    for(const {c:color,xy} of traces){
-      c.strokeStyle=color
-      c.beginPath()
-      for(const p of xy)c.lineTo(...p)
-      c.stroke()
-    }
-    c.font='500 .093px AFMono'
-    c.fillStyle='#293032'
-    c.fillText('INPUT',-1.77,-.5)
-    c.fillText('OUTPUT',1.32,-.5)
-    c.lineWidth=.015
-    for(const z of [-1.15,1.15]) {
-      for(let i=0;i<11;i++){
-        c.fillStyle=i%3?'#aba99d':'#73766d'
-        c.fillRect(.875+i*.077,z,.034,.11)
-      }
-    }
-  },false,1536)
-  const signals=traces.map(({xy,c})=>{
-    const path=new T.CurvePath()
-    const points=xy.map(([x,z])=>new T.Vector3(x,.044,z))
-    for(let j=1;j<points.length;j++)path.add(new T.LineCurve3(points[j-1],points[j]))
-    const bead=pin(board,.044,.025,new T.MeshBasicMaterial({color:c}),0,0,0)
-    return {path,bead}
-  })
-  const chips=[
-    ['Task',-1.5,0,.89,'#50585e'],['Red Agent',0,-1.04,1.44,'#e53d1c'],
-    ['Policy',0,1.04,1.44,cobalt],['Runtime',0,0,1.44,ink],['Evidence',1.49,0,1.04,'#106454']
-  ].map(([name,x,z,w,color])=>{
-    const g=group(board,x,0,z)
-    shadow(board,x+.022,.02,z+.016,w+.024,.625,.09,.075,.36)
-    slab(board,w+.041,.042,.618,.081,.013,'#161813',x,.041,z)
-    for(let i=-2;i<=2;i++)for(const s of [-1,1])slab(board,.056,.017,.071,.008,.003,brass,x+i*.118,.038,z+s*.321)
-    slab(g,w,.139,.58,.078,.028,color,0,.117)
-    print(g,w-.12,.46,0,.188,0,(c,a,b)=>{
-      c.font='625 '+Math.round(b*.48)+'px AFBody'
-      c.textBaseline='middle'
-      c.textAlign='center'
-      c.fillStyle='#ffffff'
-      c.fillText(name,a/2,b*.51,a*.965)
-    },false,512)
-    return g
-  })
-  // A travelling penumbra grounds the lid as it clears the circuit board.
-  const shade=print(board,4.067,3.195,0,.236,0,(c,w,h)=>{
-    const fade=c.createLinearGradient(0,0,0,h)
-    fade.addColorStop(0,'#100e0bdd')
-    fade.addColorStop(.75,'#100e0b96')
-    fade.addColorStop(1,'#100e0b00')
-    c.fillStyle=fade
-    c.fillRect(0,0,w,h)
-  },false,64)
-  function draw(progress,rx,ry,time,focus=-1,frame) {
+  // The SVG printed inside the lid becomes the interactive figure at the end.
+  const faceImage=document.createElement('canvas')
+  const sheet=new T.CanvasTexture(faceImage)
+  sheet.colorSpace=T.SRGBColorSpace
+  sheet.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy())
+  const mapWidth=4.06
+  const map=add(rig,new T.PlaneGeometry(mapWidth,mapWidth*1364/2200),new T.MeshBasicMaterial({map:sheet,toneMapped:false}),0,.146,0)
+  map.rotation.x=-pi/2
+  function draw(progress,rx,ry,time,frame,target) {
     const w=canvas.clientWidth,h=canvas.clientHeight
     if(!w||!h)return
     const pixelRatio=Math.min(window.devicePixelRatio||1,2.25,2560/Math.max(w,h))
@@ -247,47 +185,40 @@ export async function sceneFor(canvas) {
       camera.aspect=w/h
       camera.updateProjectionMatrix()
     }
-    if(frame)camera.setViewOffset(frame.width,frame.height,-frame.left,-frame.top,w,h)
-    const a=ramp(progress,.16,.85),open=ramp(progress,.323,.636)
-    const near=ramp(progress,.07,.54)*(1-ramp(progress,.59,.917))
-    const angle=.414*(1-a)-.155*near
-    const yaw=angle+ry*.16*(1-near)
-    const elev=.748+.792*a-rx*.115*(1-near)
-    const distance=(11.05-2.43*a-2.94*near)*Math.max(1,1.109/camera.aspect)
+    if(diagram.complete&&diagram.naturalWidth&&sheet.name!==diagram.src){
+      sheet.name=diagram.src
+      // A responsive <img> has a CSS size smaller than the SVG's texture.
+      faceImage.width=diagram.naturalWidth
+      faceImage.height=diagram.naturalHeight
+      faceImage.getContext('2d').drawImage(diagram,0,0,faceImage.width,faceImage.height)
+      sheet.needsUpdate=true
+    }
+    const face=ramp(progress,.175,.9),approach=ramp(progress,0,.92)
+    const lift=ramp(progress,.385,.697),open=ramp(progress,.405,.775)
+    const reveal=ramp(progress,.58,.9)
+    const cx=(frame.left+frame.width/2)*(1-face)+(target.left+target.width/2)*face
+    const cy=(frame.top+frame.height/2)*(1-face)+(target.top+target.height/2)*face
+    camera.setViewOffset(w,h,w/2-cx,h/2-cy,w,h)
+    // Match the projected paper's edges to the DOM image before the hand-off.
+    const start=11.05*h*Math.max(1/frame.height,1.109/frame.width)
+    const end=map.position.y+mapWidth*h/(2*Math.tan(camera.fov*pi/360)*target.width)
+    const distance=1/((1-approach)/start+approach/end)
+    const elev=.748+(pi/2-.748)*face-rx*.115*(1-face)
     camera.position.set(0,Math.sin(elev)*distance,Math.cos(elev)*distance)
-    camera.up.set(-.018*(1-a)+.016*near,1,-.02)
+    camera.up.set(-.018*(1-face),Math.cos(elev),-Math.sin(elev))
     camera.lookAt(0,0,0)
-    rig.rotation.y=yaw
-    rig.position.y=.124+.054*Math.sin(time*1.4)*(1-a)-.23*a
-    floor.position.y=-1.04-.127*Math.sin(time*1.4)*(1-a)
-    floor.visible=a<.99
-    // Move the casing past the lens on a separate arc from the slower board.
-    const lift=ramp(progress,.31,.59)
+    rig.rotation.y=(.414+ry*.16)*(1-face)-.138*lift*(1-reveal)
+    rig.position.y=(.124+.054*Math.sin(time*1.4))*(1-face)
+    floor.position.y=-1.04-.127*Math.sin(time*1.4)*(1-face)
+    floor.visible=reveal<.8
+    body.position.y=-6*reveal
+    body.visible=reveal<.95
     lid.position.set(.48*open,3.38*lift,1.06*lift-5.25*open*open)
     lid.rotation.x=-.12*lift+.42*open*open
     lid.rotation.y=.055*lift-.14*open
     lid.visible=open<.99
-    board.visible=progress>.32
-    shade.visible=open<.8
-    shade.scale.y=1-.99*ramp(open,.05,.8)
-    shade.position.z=-1.5975*(1-shade.scale.y)
-    shade.material.opacity=.62*(1-ramp(open,.12,.8))
-    if(board.visible) {
-      for(const [i,{path,bead}] of signals.entries())bead.position.copy(path.getPoint((time*.61+i*.31)%1))
-      for(const [index,chip] of chips.entries()) {
-        const active=index===focus
-        const lift=ramp(progress,.56,.72)*(1-ramp(progress,.72,.92))
-        const height=lift*(index===3?.21:.094)+(active?.083:0)*ramp(progress,.8,.98)
-        chip.position.y+=(height-chip.position.y)*.32
-        chip.scale.setScalar(1+chip.position.y*.63)
-      }
-    }
+    map.visible=progress>.385&&!!sheet.name
     renderer.render(scene,camera)
-  }
-  const ray=new T.Raycaster()
-  draw.hit=(x,y)=>{
-    ray.setFromCamera(new T.Vector2(x*2-1,1-y*2),camera)
-    return chips.findIndex(c=>ray.intersectObject(c).length>0)
   }
   return draw
 }
