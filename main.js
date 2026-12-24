@@ -297,12 +297,12 @@ function paint(id,p){
 }
 const camera=createCamera(journey,paint)
 const framework=$('#framework')
-function layout(){
-  const y=Math.max(0,scrollY)
+function layout(position=scrollY){
+  const y=Math.max(0,position)
   const opening=Math.max(1,framework.offsetTop)
   progress=reduced.matches?0:y>=opening-1?1:clamp(y/opening)
   surface.hidden=progress===1||reduced.matches
-  const intro=1-tween(progress,.06,.347)
+  const intro=1-tween(progress,0,.38)
   stage.style.setProperty('--intro',intro)
   stage.style.setProperty('--inside',tween(progress,.9,1))
   stage.style.setProperty('--center',tween(progress,.165,.595))
@@ -399,12 +399,14 @@ function localize(){
   measure()
 }
 // Chapter links glide through the same camera path as a normal scroll.
-let travel=0
+let travel=0,glide=null,pending=0
 function cancelTravel(){
   cancelAnimationFrame(travel)
   travel=0
+  glide=null
 }
-for(const event of ['wheel','pointerdown','touchstart','keydown'])window.addEventListener(event,cancelTravel,{passive:true})
+for(const event of ['pointerdown','touchstart','keydown','blur','resize','hashchange'])window.addEventListener(event,cancelTravel,{passive:true})
+reduced.addEventListener('change',cancelTravel)
 for(const link of $$('a[href="#framework"],a[href="#top"]'))link.addEventListener('click',event=>{
   if(reduced.matches||scrollY>framework.offsetTop+1||event.metaKey||event.ctrlKey||event.shiftKey)return
   const start=scrollY,end=link.hash==='#top'?0:$('#framework').offsetTop
@@ -435,12 +437,54 @@ function dock(){
   layout()
 }
 dock()
-let pending=false
-function scheduleLayout(){
-  if(pending)return
-  pending=true
-  requestAnimationFrame(()=>{pending=false;layout()})
+
+// Successive wheel ticks move one destination and retain the camera's velocity.
+function wheel(event){
+  if(travel)cancelTravel()
+  const unit=event.deltaMode===1?16:event.deltaMode===2?innerHeight:1
+  if(reduced.matches||dialog.open||viewer.open||!event.cancelable||event.defaultPrevented||
+     event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||event.target.closest?.('select')||
+     !event.deltaY||Math.abs(event.deltaX)>Math.abs(event.deltaY))return
+  const delta=event.deltaY*unit
+  const g=glide??{y:scrollY,target:scrollY,speed:0,time:performance.now()}
+  // Reversing takes effect at the current frame, without waiting for the old target.
+  if((g.target-g.y)*delta<0){g.target=g.y;g.speed=0}
+  const end=document.documentElement.scrollHeight-innerHeight
+  const target=Math.max(0,Math.min(end,g.target+delta))
+  if(target===g.y&&!glide)return
+  event.preventDefault()
+  g.target=target
+  glide=g
+  scheduleLayout()
 }
+function scheduleLayout(){
+  if(!pending)pending=requestAnimationFrame(advance)
+}
+function advance(now){
+  pending=0
+  const g=glide
+  if(!g)return layout()
+  // Yield to native scrolling, including a scrollbar drag outside the document.
+  if(Math.abs(scrollY-g.y)>1){glide=null;return layout()}
+  // A critically damped spring coasts to the exact scroll distance without bounce.
+  const dt=Math.max(0,Math.min(.05,(now-g.time)/1000))
+  g.time=now
+  const gap=g.target-g.y
+  const rate=11.5+Math.min(14,6*Math.abs(gap)/innerHeight)
+  const slope=rate*gap-g.speed,decay=Math.exp(-rate*dt)
+  const left=(gap+slope*dt)*decay
+  g.speed=(g.speed+rate*slope*dt)*decay
+  if(left*gap<=0||Math.abs(left)<.2){
+    g.y=g.target
+    glide=null
+  }else{
+    g.y=g.target-left
+    scheduleLayout()
+  }
+  scrollTo({top:g.y,behavior:'instant'})
+  layout(g.y)
+}
+window.addEventListener('wheel',wheel,{passive:false})
 window.addEventListener('scroll',scheduleLayout,{passive:true})
 window.addEventListener('resize',measure)
 reduced.addEventListener('change',measure)
