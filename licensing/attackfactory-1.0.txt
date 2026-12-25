@@ -1,0 +1,51 @@
+Attackfactory Research and Teaching License 1.0
+
+Copyright (c) 2026 titanwings
+
+1. Scope
+
+This license covers the Attackfactory software, documentation and other
+materials that titanwings distributes under it (the "Software"). Third-party
+components and datasets remain subject to their own terms. This license does
+not change rights already granted for copies obtained under earlier licenses.
+
+2. Free use for non-commercial research and teaching
+
+Subject to these terms, titanwings grants you a worldwide, non-exclusive,
+royalty-free license to run, copy, study and modify the Software solely for
+non-commercial research or non-commercial teaching. You may share copies,
+including your modifications, with participants in that research or teaching
+for those same purposes. Include this license and all copyright notices with
+each copy and identify any modifications you make.
+
+A use is non-commercial only if its purpose is neither commercial advantage
+nor monetary compensation. The user's affiliation alone does not determine
+whether a use qualifies. Calling a project research or teaching does not
+qualify it if the work serves a commercial purpose.
+
+3. All other uses require prior written permission
+
+Before any other use, you must contact titanwings, obtain a separate written
+license from titanwings and agree on the applicable fees. This includes
+commercial use of the original or modified Software, internal business
+evaluations, commercial product development, paid consulting or training,
+hosted commercial services and distribution outside Section 2.
+
+To request a license, open a public GitHub issue mentioning @titanwings at
+https://github.com/titanwings/attackfactory-site/issues/new?template=licensing.md
+
+Post only a request for private follow-up. Discuss your proposed use, fees
+and other terms privately. A request, notification, acknowledgment, lack of
+response or access to the repository does not grant permission. Only the
+separate written license authorizes the additional uses that it specifies.
+
+4. Reserved rights and disclaimer
+
+All rights not expressly granted are reserved. This license grants no
+permission to use third-party systems, data or services without authorization.
+
+To the fullest extent permitted by law, the Software is provided "as is",
+without express or implied warranties, including warranties of merchantability,
+fitness for a particular purpose and non-infringement. To the fullest extent
+permitted by law, the copyright holders and contributors are not liable for
+claims, damages or other liability arising from the Software or its use.
